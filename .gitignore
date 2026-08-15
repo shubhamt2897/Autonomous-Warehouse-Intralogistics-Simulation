@@ -1,0 +1,19 @@
+build/
+install/
+log/
+
+# scratch/debug scenes at the repo root -- not part of the deliverable
+/agv_dual_arm_check.sdf
+
+# Python bytecode (colcon/launch files)
+__pycache__/
+*.pyc
+
+# editor/OS cruft
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+CLAUDE.md
+LAYOUT.md

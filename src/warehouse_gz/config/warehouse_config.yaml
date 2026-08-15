@@ -1,0 +1,313 @@
+# =============================================================================
+# CYNLR warehouse cargo-loading world — documented reference of every
+# dimension/position used in the hand-authored SDF (worlds/warehouse.world
+# and warehouse_description/models/*/model.sdf). This file is the source of
+# truth for what each number MEANS and whether it is STATED or ASSUMPTION;
+# if you change a value here, update the matching SDF file(s) to match by
+# hand (see README.md "How to edit the config").
+#
+# Tagging convention (see LAYOUT.md for the full derivation of every value):
+#   STATED     -> taken directly from the design brief / dimensioned figure.
+#   ASSUMPTION -> not given in the brief; a sensible value chosen by us.
+# Absolute world coordinates are NOT listed here (there is no generator to
+# derive them at build time) — LAYOUT.md documents the computed X/Y position
+# of every element and how it was chained from these sizes + gaps.
+# =============================================================================
+
+# --- scalability parameters --------------------------------------------------
+num_trucks: 2        # STATED (image 1 depicts two trucks docked side by side)
+num_lanes: 2          # STATED-derived: must equal num_trucks (1 lane per truck)
+# NOTE: the sort zone was rebuilt (see LAYOUT.md revision notes, "Eleventh
+# pass") around a single bin + single FANUC sort robot per the block-diagram
+# brief, replacing the earlier num_infeed_lines=2 dual-conveyor design.
+
+world:
+  name: cynlr_warehouse
+  ambient: [0.5, 0.5, 0.5, 1.0]                 # ASSUMPTION
+  directional_light_direction: [-0.4, 0.2, -0.9] # ASSUMPTION
+  directional_light_diffuse: [0.9, 0.9, 0.9, 1.0]   # ASSUMPTION
+  directional_light_specular: [0.2, 0.2, 0.2, 1.0]  # ASSUMPTION
+
+floor:
+  thickness: 0.1     # ASSUMPTION
+  margin: 2.0          # ASSUMPTION — extra floor beyond the outermost element on each side
+  color: [0.55, 0.55, 0.55, 1.0]  # ASSUMPTION
+
+walls:
+  height: 3.0          # ASSUMPTION — nominal low wall; the brief's 20 m figure is the
+                        #              building envelope only and is explicitly NOT built
+  thickness: 0.2         # ASSUMPTION
+  color: [0.78, 0.75, 0.68, 1.0]  # ASSUMPTION
+  # NOTE: an earlier "wall_side" framing wall (far side of the open floor)
+  # was removed — it served no purpose and sat confusingly close to the
+  # trucks with nothing docking into it. Only wall_back remains.
+
+# =============================================================================
+# SORT ZONE (rebuilt per a top-down block-diagram brief — see LAYOUT.md
+# revision notes, "Eleventh pass", for the full derivation, the KEEP/REMOVE
+# list, and the coordinate-frame mapping used to fit this design onto the
+# world's original frame without moving the two kept trucks).
+# =============================================================================
+
+# --- AGV track feeding the bin (marker only, not modeled) -------------------
+agv_track_marker:
+  size: [2.0, 0.15]        # ASSUMPTION (visual hint only)
+  color: [0.5, 0.5, 0.5, 0.6]  # ASSUMPTION translucent marker
+
+# --- sort_bin: STATED size, fed by the AGV track -----------------------------
+sort_bin:
+  length: 0.9         # STATED (900 mm, same as the earlier bin: STATED size)
+  width: 0.6            # STATED (600 mm)
+  height: 0.4             # STATED (400 mm)
+  color: [0.15, 0.35, 0.55, 1.0]  # ASSUMPTION (blue tote)
+
+# --- fanuc_m20ia: REAL FANUC M-20iA 6-axis arm (explicit request: pull a
+# real FANUC M-20iD/35 description; ROS-Industrial's fanuc repo doesn't
+# ship an M-20iD variant, only M-20iA/M-20iB, so M-20iA is substituted —
+# same weight class, ~1.85 m reach vs the requested ~1.83 m). Mounted on a
+# hand-authored pedestal (FANUC ships the arm only) with a vacuum-cup EOAT.
+# Rides buffer_rail between the bin and Buffer 1/2 in the real design; this
+# static scene poses it fixed, reaching into the bin. ------------------------
+fanuc_m20ia:
+  source_repo: "https://github.com/ros-industrial/fanuc"  # STATED (explicit request)
+  source_package: fanuc_m20ia_support         # ASSUMPTION (M-20iD unavailable, see above)
+  pedestal_diameter: 0.4       # STATED (brief: "base 0.4 m dia on 0.5 m pedestal")
+  pedestal_height: 0.5           # STATED
+  reach: 1.85                      # STATED-derived (M-20iA spec; brief asked for ~1.83 m)
+  eoat_type: vacuum_cup               # STATED (brief: "vacuum suction EOAT")
+  reach_bend_bake:                       # ASSUMPTION — forward/down reach toward the bin,
+    joint_2: 1.5                         # baked into each joint's origin (no ros2_control,
+    joint_3: 1.0                         # static model). Found via an FK search across the
+    joint_5: 0.3                         # arm's real joint limits, verified via gz model -l.
+  license: BSD-3-Clause                     # STATED (TU Delft Robotics Institute, upstream LICENSE)
+
+# --- camera_A / camera_B: camera_unit model reused twice (over the bin, and
+# over routing_conveyor) -------------------------------------------------------
+camera_unit:
+  pole_height: 1.8            # ASSUMPTION
+  housing_size: [0.16, 0.11, 0.1]  # ASSUMPTION
+
+# --- operator_display: screen panel over routing_conveyor -------------------
+operator_display:
+  panel_size: [0.9, 0.5]     # STATED (brief: "0.9x0.5 panel")
+  post_height: 1.5              # ASSUMPTION
+
+# --- buffer_rail: linear rail the FANUC's carriage rides between the bin
+# and Buffer 1/2 -----------------------------------------------------------
+buffer_rail:
+  length: 3.1            # STATED-derived (buffer_rail span in the brief's coordinates)
+  color: [0.35, 0.35, 0.38, 1.0]  # ASSUMPTION
+
+# --- sort_buffer_rack: compact 2-tier hold-buffer (Buffer 1 / Buffer 2 in
+# the block diagram). No robot at the rack itself — the FANUC places and
+# later re-picks held parcels; the third-party algorithm owns ordering. ------
+sort_buffer_rack:
+  size: [1.6, 0.7]           # STATED (brief: "1.6x0.7m rack")
+  shelf_z_centers: [0.35, 0.75]  # ASSUMPTION — 2 tiers
+
+# --- routing_conveyor: bin/FANUC area -> omni_sorter, past camera_B --------
+routing_conveyor:
+  length: 2.2             # STATED-derived (brief's routing_conveyor span)
+  width: 0.6                 # ASSUMPTION (matches the belt style used elsewhere)
+  top_height: 0.75             # ASSUMPTION
+
+# --- omni_sorter: horizontal T-omni-direction sorter bar, spans both truck
+# lanes (reference: BIFA omni conveyor,
+# https://www.bifaconveyor.com/product/omni-conveyor/). Replaces the
+# earlier compact omni_divert. ------------------------------------------------
+omni_sorter:
+  deck_size: [5.2, 0.7, 0.06]      # STATED (brief: "5.2m(X) x 0.7m(Y) horizontal bar")
+  top_height: 0.75                    # ASSUMPTION (matches the belts feeding it)
+  wheel_grid: [12, 3]                    # ASSUMPTION (36 angled cylinder "omni wheels")
+  wheel_color: [0.95, 0.5, 0.1, 1.0]        # ASSUMPTION (safety orange)
+
+# --- rejection_routing: short branch from omni_sorter to reject_station
+# (reject_station model reused as-is from the earlier sortation-pipeline
+# pass — counter + tray + "REJ" sign, unchanged) -----------------------------
+reject_lane_new:
+  length: 0.7          # STATED-derived (brief's rejection_routing span)
+  width: 0.5              # ASSUMPTION
+reject_station:
+  counter_size: [0.6, 0.5, 0.05]       # ASSUMPTION
+  sign_text: "REJ"                        # ASSUMPTION
+
+# --- lane_1 / lane_2: short feeder belts, omni_sorter -> telescopic_1/2.
+# New sort_lane_new model (straight, non-elevated) -- reuses the name
+# "lane" but is a different design from the earlier elevated sort_lane. -----
+sort_lane_new:
+  length: 1.35            # STATED-derived (brief's lane span)
+  width: 0.6                 # ASSUMPTION
+  top_height: 0.75             # ASSUMPTION
+
+# --- telescopic_1 / telescopic_2: existing telescopic_conveyor model,
+# repositioned to feed from the new lanes instead of tjunction_header. Same
+# 3-segment nested boom design as before (see below). ------------------------
+telescopic_conveyor:
+  segment_count: 3                 # ASSUMPTION
+  segment_length: 1.8                # ASSUMPTION (x3 = 5.4 m total reach)
+  segment_widths: [0.6, 0.5, 0.4]       # ASSUMPTION (base -> tip, nested/telescoping look)
+  top_height: 0.75                        # ASSUMPTION (matches the other conveyors)
+  belt_thickness: 0.05                      # ASSUMPTION
+  roller_radius: 0.05                         # ASSUMPTION (6 rollers per segment, every 0.3 m)
+  rail_color: [0.85, 0.7, 0.1, 1.0]             # ASSUMPTION (safety-yellow side rails)
+  tip_support: true                               # ASSUMPTION — wheeled leg under the cantilevered tip
+  belt_colors:                                  # ASSUMPTION — progressively lighter per stage
+    - [0.24, 0.24, 0.28, 1.0]
+    - [0.27, 0.27, 0.31, 1.0]
+    - [0.3, 0.3, 0.34, 1.0]
+
+# --- D/E: truck + cargo interior (GIVEN, STATED interior dims) -------------
+truck:
+  interior_length: 5.89     # STATED
+  interior_width: 2.35        # STATED
+  interior_height: 2.69         # STATED
+  wall_thickness: 0.05            # ASSUMPTION
+  floor_thickness: 0.05             # ASSUMPTION
+  gap_y: 1.0                          # ASSUMPTION — clearance between adjacent trucks
+  color: [0.85, 0.85, 0.8, 1.0]         # ASSUMPTION (off-white cargo box)
+
+# --- D: cab + wheels, purely visual so the trailer reads as a vehicle at
+# a dock rather than a shelved storage room. No meshes — primitives only.
+truck_cab:
+  size: [1.4, 2.3, 2.1]              # ASSUMPTION (L x W x H), sits beyond the closed front wall
+  color: [0.92, 0.92, 0.88, 1.0]       # ASSUMPTION (white/cream)
+  windshield_size: [0.08, 2.0, 0.9]      # ASSUMPTION
+  windshield_color: [0.2, 0.25, 0.3, 1.0]  # ASSUMPTION (dark glass)
+truck_wheels:
+  radius: 0.4                # ASSUMPTION
+  thickness: 0.3                # ASSUMPTION
+  color: [0.12, 0.12, 0.12, 1.0]  # ASSUMPTION (dark tire)
+  axle_count: 3                     # ASSUMPTION (2 under the cargo box + 1 under the cab)
+  # wheel bottom sits at Z = -dock_height (see "docking area" section
+  # below), i.e. wheel center Z = -dock_height + radius = -0.6
+
+# --- docking/yard area: the warehouse's elevated floor STOPS before the
+# trucks (real loading docks work this way — the raised interior floor
+# ends at a dock platform/door). yard_floor is the lower outdoor ground
+# the trucks actually sit on. The trucks' own cargo floor bridges the
+# gap, staying at Z=0 (see truck: above) so the telescopic conveyor can
+# roll straight in. --------------------------------------------------------
+docking_area:
+  dock_height: 1.0                    # ASSUMPTION — yard ground is this far below the
+                                       #              elevated warehouse floor (Z=0)
+  floor_stop_x: 15.2                    # ASSUMPTION — where the main "floor" model ends
+  yard_floor_color: [0.35, 0.35, 0.35, 1.0] # ASSUMPTION (asphalt-ish)
+
+# --- metal docking platform: continues the Z=0 deck from floor_stop_x
+# up to each truck's open end, on beam-frame legs down to yard ground —
+# so the truck floor reads as flush drive-in from the conveyor side.
+# Single instance, spans both truck lanes. Primitives (box beams) only. ---
+dock_platform:
+  deck_size: [0.7, 7.0, 0.1]        # ASSUMPTION (depth x width x thickness)
+  leg_size: [0.1, 0.1, 0.9]           # ASSUMPTION, 6 legs down to yard_floor
+  deck_color: [0.45, 0.45, 0.48, 1.0]   # ASSUMPTION
+  frame_color: [0.35, 0.35, 0.38, 1.0]    # ASSUMPTION
+
+# --- dock plate: flush bridging plate at EACH truck's threshold (one per
+# truck: dock_plate_1, dock_plate_2), closing the visual seam between
+# dock_platform and that truck's own cargo floor (both at Z=0). ------------
+dock_plate:
+  size: [0.4, 2.4, 0.03]         # ASSUMPTION
+  plate_color: [0.6, 0.6, 0.62, 1.0]   # ASSUMPTION (steel)
+  stripe_color: [0.9, 0.75, 0.1, 1.0]    # ASSUMPTION (safety yellow edges)
+
+# --- MY ADDITION 7: AGV working aisle inside each truck (STATED width) -----
+# This is the duatic_dual_arm assembly's working corridor between the
+# two shelf units (truckN_shelf_left / truckN_shelf_right).
+aisle:
+  width: 1.0             # STATED (brief's ~1 m clearance, reinterpreted as a marked zone)
+  thickness: 0.01           # ASSUMPTION
+  color: [0.95, 0.9, 0.15, 0.5]  # ASSUMPTION translucent marker
+
+# --- in-truck manipulator: duatic_alpha, a single self-contained assembled
+# model approximating Duatic's actual "Alpha" product (duatic.com/alpha —
+# a vision-enabled half-humanoid with dual DynaArms on a mobile base;
+# Duatic only open-sources the arm, not Alpha's own body, hence the
+# hand-authored base/torso/shoulder-yoke). Replaces the earlier agv_base +
+# duatic_dual_arm pair (three siblings placed at matching world
+# coordinates) with one model: body link + two REAL DynaArm chains welded
+# on via body_to_left_arm/body_to_right_arm fixed joints. Real COLLADA
+# meshes for the arms, not primitives (the one exception to this project's
+# primitives-only convention). Static; see LAYOUT.md revision notes
+# ("Tenth pass") for the full derivation, including two geometry bugs
+# found and fixed by querying live gz model -l output. -----------------
+duatic_alpha:
+  source_repo: "https://github.com/Duatic/duatic_dynaarm"  # STATED (explicit request)
+  source_xacro: "duatic_dynaarm_description/urdf/dynaarm_standalone.urdf.xacro"  # single-arm, x2
+  arm_version: baracuda12                # ASSUMPTION (first publicly released DynaArm version)
+  body_height: 1.4                          # ASSUMPTION — hand-authored base+torso+shoulder yoke
+  shoulder_mount_height: 1.15                 # ASSUMPTION — where each arm attaches to the body
+  mount_pitch: 0.5                              # ASSUMPTION — moderate forward-down tilt, matched
+                                                 # by the shoulder-block visual so the arm's mounting
+                                                 # flange sits flush against it
+  mount_roll: 1.5708                              # ASSUMPTION — aligns the flange to the slanted
+                                                   # shoulder plane (mirrored left/right)
+  reach_bend_bake:                                  # ASSUMPTION — found via an FK search across the
+    shoulder_flexion: -1.70                         # arm's real joint limits (max simultaneous
+    wrist_flexion: -0.90                            # forward+down reach: x=+0.902, z=-0.249 locally),
+                                                      # verified via gz model -l, not guessed
+  hands_facing_each_other_bake: 2.4                   # ASSUMPTION — extra wrist_flexion rotation
+                                                        # (both arms) so the grippers face each other
+                                                        # around held_box instead of outward
+  held_box_size: [0.20, 0.20, 0.18]                     # ASSUMPTION — delivery-package placeholder
+  license: BSD-3-Clause                           # STATED (upstream LICENSE, meshes redistributable)
+
+# --- E: in-truck storage shelving (matches the brief's photos) -------------
+# TWO shelf units per truck (truckN_shelf_left / truckN_shelf_right, one
+# each side of the ~1 m center aisle — the dual-arm assembly's aisle).
+# Fits in the ~0.675 m strip between the aisle edge and the truck side wall.
+truck_shelf_rack:
+  length: 5.5             # ASSUMPTION (shy of interior_length, clear of the front wall)
+  depth: 0.6                 # ASSUMPTION (fits the aisle-to-side-wall strip)
+  shelf_thickness: 0.03        # ASSUMPTION
+  shelf_z_centers: [0.35, 0.88, 1.41]  # ASSUMPTION — 3 tiers, spacing (0.53 m) DERIVED:
+                                        # parcel max height (0.35 m, STATED) + shelf
+                                        # thickness (0.03) + clearance (0.15, ASSUMPTION)
+  post_size: 0.05                        # ASSUMPTION
+  post_height: 1.6                         # ASSUMPTION (covers up to the top shelf tier + margin)
+  post_color: [0.55, 0.55, 0.58, 1.0]        # ASSUMPTION (metal)
+  shelf_color: [0.65, 0.45, 0.25, 1.0]         # ASSUMPTION (wood/composite shelf board)
+
+# --- F: loading bay footprint (GIVEN, STATED footprint) --------------------
+loading_bay:
+  size: [10.0, 10.0]        # STATED
+  marker_thickness: 0.01       # ASSUMPTION
+  color: [0.3, 0.5, 0.9, 0.3]    # ASSUMPTION translucent marker
+  # NOTE: building envelope height of 20 m from the brief is explicitly NOT
+  # built (see walls.height above) — footprint only, per task instructions.
+  # Kept within the elevated floor's X extent (centered X=10.2) so it
+  # doesn't float over the lower yard area past floor_stop_x.
+
+# --- zone label signs: block-pixel letters (simple 3x5 font, primitives
+# only — no meshes/textures/fonts) on a backing board + post, so zones
+# are identifiable by an actual label, not just color-coding. -------------
+zone_signs:
+  pixel_size: 0.09        # ASSUMPTION
+  pixel_pitch: 0.10          # ASSUMPTION
+  letter_gap: 0.45             # ASSUMPTION
+  mount_height: 2.0               # ASSUMPTION (board center height above ground)
+  board_color: [0.15, 0.15, 0.18, 1.0]  # ASSUMPTION
+  pixel_color: [0.95, 0.95, 0.95, 1.0]    # ASSUMPTION
+  post_color: [0.3, 0.3, 0.32, 1.0]         # ASSUMPTION
+  signs:
+    sign_bay: "BAY"    # marks loading_bay (F)
+    sign_dock: "DOCK"    # marks the truck docking area
+
+# --- static placeholder parcels ---------------------------------------------
+parcels:
+  size_range:
+    length: [0.15, 0.75]   # STATED (150-750 mm)
+    width: [0.07, 0.5]        # STATED (70-500 mm)
+    height: [0.01, 0.35]        # STATED (10-350 mm)
+  bin_count_per_bin: 3        # ASSUMPTION (within stated "3-4"), x2 bins = 6 total
+  stacked_count_per_truck: 6    # ASSUMPTION (within stated "5-6"); rests on the
+                                 # truck_shelf_rack tiers (3 per rack x 2 racks),
+                                 # not floor-stacked, per the brief's shelf photos
+  stacked_truck_indices: [1, 2]   # both trucks get shelved parcels
+  color_palette:                    # ASSUMPTION — bright, distinct colors
+    - [0.85, 0.2, 0.2, 1.0]
+    - [0.9, 0.6, 0.1, 1.0]
+    - [0.2, 0.55, 0.85, 1.0]
+    - [0.85, 0.8, 0.15, 1.0]
+    - [0.35, 0.75, 0.35, 1.0]
+    - [0.6, 0.3, 0.75, 1.0]

@@ -1,0 +1,222 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="telescopic_conveyor">
+    <!--
+      Redesigned (explicit request: "the telescopic conveyor is also not
+      realistic") from 3 bare slabs with 2 rollers each into a proper
+      roller-bed boom: each of the 3 nested segments (decreasing width
+      0.6/0.5/0.4 m) now has 6 densely-spaced rollers (every 0.3 m,
+      instead of 1 at each end) plus raised safety-yellow side rails
+      forming a visible roller channel (matching real extendable dock
+      conveyors), and a wheeled support leg at the cantilevered tip
+      (segment 3's far end) instead of leaving it floating unsupported.
+      Local +X = header end (X=0) -> deep into the truck (X=5.4). Top
+      surface (roller centerline) stays at a consistent local Z=0.8
+      across all 3 segments so packages transfer smoothly despite the
+      width step-down. Static extended pose only — no animation.
+    -->
+    <static>true</static>
+
+    <!-- base support leg, where this boom connects to the header -->
+    <link name="base_leg">
+      <pose>0.2 0 0.35 0 0 0</pose>
+      <collision name="base_leg_collision"><geometry><box><size>0.1 0.6 0.7</size></box></geometry></collision>
+      <visual name="base_leg_visual"><geometry><box><size>0.1 0.6 0.7</size></box></geometry>
+        <material><ambient>0.3 0.3 0.32 1</ambient><diffuse>0.3 0.3 0.32 1</diffuse></material>
+      </visual>
+    </link>
+
+    <!-- segment 1: base stage, widest -->
+    <link name="deck_1">
+      <pose>0.9 0 0.725 0 0 0</pose>
+      <collision name="deck_1_collision"><geometry><box><size>1.8 0.6 0.05</size></box></geometry></collision>
+      <visual name="deck_1_visual"><geometry><box><size>1.8 0.6 0.05</size></box></geometry>
+        <material><ambient>0.24 0.24 0.28 1</ambient><diffuse>0.24 0.24 0.28 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="rail_1a">
+      <pose>0.9 0.3 0.82 0 0 0</pose>
+      <visual name="rail_1a_visual"><geometry><box><size>1.8 0.03 0.14</size></box></geometry>
+        <material><ambient>0.85 0.7 0.1 1</ambient><diffuse>0.85 0.7 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="rail_1b">
+      <pose>0.9 -0.3 0.82 0 0 0</pose>
+      <visual name="rail_1b_visual"><geometry><box><size>1.8 0.03 0.14</size></box></geometry>
+        <material><ambient>0.85 0.7 0.1 1</ambient><diffuse>0.85 0.7 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_1_0">
+      <pose>0.1 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_1_0_visual"><geometry><cylinder><radius>0.05</radius><length>0.58</length></cylinder></geometry>
+        <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_1_1">
+      <pose>0.4 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_1_1_visual"><geometry><cylinder><radius>0.05</radius><length>0.58</length></cylinder></geometry>
+        <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_1_2">
+      <pose>0.7 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_1_2_visual"><geometry><cylinder><radius>0.05</radius><length>0.58</length></cylinder></geometry>
+        <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_1_3">
+      <pose>1.0 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_1_3_visual"><geometry><cylinder><radius>0.05</radius><length>0.58</length></cylinder></geometry>
+        <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_1_4">
+      <pose>1.3 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_1_4_visual"><geometry><cylinder><radius>0.05</radius><length>0.58</length></cylinder></geometry>
+        <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_1_5">
+      <pose>1.6 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_1_5_visual"><geometry><cylinder><radius>0.05</radius><length>0.58</length></cylinder></geometry>
+        <material><ambient>0.6 0.6 0.65 1</ambient><diffuse>0.6 0.6 0.65 1</diffuse></material>
+      </visual>
+    </link>
+
+    <!-- segment 2: nested inside segment 1, telescoped out -->
+    <link name="deck_2">
+      <pose>2.7 0 0.725 0 0 0</pose>
+      <collision name="deck_2_collision"><geometry><box><size>1.8 0.5 0.05</size></box></geometry></collision>
+      <visual name="deck_2_visual"><geometry><box><size>1.8 0.5 0.05</size></box></geometry>
+        <material><ambient>0.27 0.27 0.31 1</ambient><diffuse>0.27 0.27 0.31 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="rail_2a">
+      <pose>2.7 0.25 0.82 0 0 0</pose>
+      <visual name="rail_2a_visual"><geometry><box><size>1.8 0.03 0.14</size></box></geometry>
+        <material><ambient>0.85 0.7 0.1 1</ambient><diffuse>0.85 0.7 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="rail_2b">
+      <pose>2.7 -0.25 0.82 0 0 0</pose>
+      <visual name="rail_2b_visual"><geometry><box><size>1.8 0.03 0.14</size></box></geometry>
+        <material><ambient>0.85 0.7 0.1 1</ambient><diffuse>0.85 0.7 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_2_0">
+      <pose>1.9 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_2_0_visual"><geometry><cylinder><radius>0.05</radius><length>0.48</length></cylinder></geometry>
+        <material><ambient>0.62 0.62 0.67 1</ambient><diffuse>0.62 0.62 0.67 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_2_1">
+      <pose>2.2 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_2_1_visual"><geometry><cylinder><radius>0.05</radius><length>0.48</length></cylinder></geometry>
+        <material><ambient>0.62 0.62 0.67 1</ambient><diffuse>0.62 0.62 0.67 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_2_2">
+      <pose>2.5 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_2_2_visual"><geometry><cylinder><radius>0.05</radius><length>0.48</length></cylinder></geometry>
+        <material><ambient>0.62 0.62 0.67 1</ambient><diffuse>0.62 0.62 0.67 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_2_3">
+      <pose>2.8 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_2_3_visual"><geometry><cylinder><radius>0.05</radius><length>0.48</length></cylinder></geometry>
+        <material><ambient>0.62 0.62 0.67 1</ambient><diffuse>0.62 0.62 0.67 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_2_4">
+      <pose>3.1 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_2_4_visual"><geometry><cylinder><radius>0.05</radius><length>0.48</length></cylinder></geometry>
+        <material><ambient>0.62 0.62 0.67 1</ambient><diffuse>0.62 0.62 0.67 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_2_5">
+      <pose>3.4 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_2_5_visual"><geometry><cylinder><radius>0.05</radius><length>0.48</length></cylinder></geometry>
+        <material><ambient>0.62 0.62 0.67 1</ambient><diffuse>0.62 0.62 0.67 1</diffuse></material>
+      </visual>
+    </link>
+
+    <!-- segment 3: innermost stage, narrowest, deepest reach into truck -->
+    <link name="deck_3">
+      <pose>4.5 0 0.725 0 0 0</pose>
+      <collision name="deck_3_collision"><geometry><box><size>1.8 0.4 0.05</size></box></geometry></collision>
+      <visual name="deck_3_visual"><geometry><box><size>1.8 0.4 0.05</size></box></geometry>
+        <material><ambient>0.3 0.3 0.34 1</ambient><diffuse>0.3 0.3 0.34 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="rail_3a">
+      <pose>4.5 0.2 0.82 0 0 0</pose>
+      <visual name="rail_3a_visual"><geometry><box><size>1.8 0.03 0.14</size></box></geometry>
+        <material><ambient>0.85 0.7 0.1 1</ambient><diffuse>0.85 0.7 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="rail_3b">
+      <pose>4.5 -0.2 0.82 0 0 0</pose>
+      <visual name="rail_3b_visual"><geometry><box><size>1.8 0.03 0.14</size></box></geometry>
+        <material><ambient>0.85 0.7 0.1 1</ambient><diffuse>0.85 0.7 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_3_0">
+      <pose>3.7 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_3_0_visual"><geometry><cylinder><radius>0.05</radius><length>0.38</length></cylinder></geometry>
+        <material><ambient>0.64 0.64 0.69 1</ambient><diffuse>0.64 0.64 0.69 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_3_1">
+      <pose>4.0 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_3_1_visual"><geometry><cylinder><radius>0.05</radius><length>0.38</length></cylinder></geometry>
+        <material><ambient>0.64 0.64 0.69 1</ambient><diffuse>0.64 0.64 0.69 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_3_2">
+      <pose>4.3 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_3_2_visual"><geometry><cylinder><radius>0.05</radius><length>0.38</length></cylinder></geometry>
+        <material><ambient>0.64 0.64 0.69 1</ambient><diffuse>0.64 0.64 0.69 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_3_3">
+      <pose>4.6 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_3_3_visual"><geometry><cylinder><radius>0.05</radius><length>0.38</length></cylinder></geometry>
+        <material><ambient>0.64 0.64 0.69 1</ambient><diffuse>0.64 0.64 0.69 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_3_4">
+      <pose>4.9 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_3_4_visual"><geometry><cylinder><radius>0.05</radius><length>0.38</length></cylinder></geometry>
+        <material><ambient>0.64 0.64 0.69 1</ambient><diffuse>0.64 0.64 0.69 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_3_5">
+      <pose>5.2 0 0.8 1.5708 0 0</pose>
+      <visual name="roller_3_5_visual"><geometry><cylinder><radius>0.05</radius><length>0.38</length></cylinder></geometry>
+        <material><ambient>0.64 0.64 0.69 1</ambient><diffuse>0.64 0.64 0.69 1</diffuse></material>
+      </visual>
+    </link>
+
+    <!-- wheeled support leg at the cantilevered tip, so the extended boom
+         reads as self-supporting rather than floating unsupported -->
+    <link name="tip_leg">
+      <pose>5.3 0 0.36 0 0 0</pose>
+      <collision name="tip_leg_collision"><geometry><box><size>0.06 0.32 0.62</size></box></geometry></collision>
+      <visual name="tip_leg_visual"><geometry><box><size>0.06 0.32 0.62</size></box></geometry>
+        <material><ambient>0.3 0.3 0.32 1</ambient><diffuse>0.3 0.3 0.32 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="tip_wheel_a">
+      <pose>5.3 0.14 0.08 1.5708 0 0</pose>
+      <visual name="tip_wheel_a_visual"><geometry><cylinder><radius>0.08</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="tip_wheel_b">
+      <pose>5.3 -0.14 0.08 1.5708 0 0</pose>
+      <visual name="tip_wheel_b_visual"><geometry><cylinder><radius>0.08</radius><length>0.05</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="dock_platform">
+    <!--
+      Metal-frame docking platform. Local frame: origin at deck center,
+      Z=0 = deck top (matches the warehouse floor and truck floor
+      height). Deck 0.7 x 7.0 m (spans both truck lanes with margin),
+      supported by 4 corner beam legs reaching down to yard ground
+      (Z=-1.0, matches dock_height). ASSUMPTION dims throughout.
+    -->
+    <static>true</static>
+
+    <link name="deck">
+      <pose>0 0 -0.05 0 0 0</pose>
+      <collision name="deck_collision"><geometry><box><size>0.7 7.0 0.1</size></box></geometry></collision>
+      <visual name="deck_visual"><geometry><box><size>0.7 7.0 0.1</size></box></geometry>
+        <material><ambient>0.45 0.45 0.48 1</ambient><diffuse>0.45 0.45 0.48 1</diffuse></material>
+      </visual>
+    </link>
+
+    <link name="leg_1">
+      <pose>0.25 -3.2 -0.55 0 0 0</pose>
+      <collision name="leg_1_collision"><geometry><box><size>0.1 0.1 0.9</size></box></geometry></collision>
+      <visual name="leg_1_visual"><geometry><box><size>0.1 0.1 0.9</size></box></geometry>
+        <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="leg_2">
+      <pose>-0.25 -3.2 -0.55 0 0 0</pose>
+      <collision name="leg_2_collision"><geometry><box><size>0.1 0.1 0.9</size></box></geometry></collision>
+      <visual name="leg_2_visual"><geometry><box><size>0.1 0.1 0.9</size></box></geometry>
+        <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="leg_3">
+      <pose>0.25 0 -0.55 0 0 0</pose>
+      <collision name="leg_3_collision"><geometry><box><size>0.1 0.1 0.9</size></box></geometry></collision>
+      <visual name="leg_3_visual"><geometry><box><size>0.1 0.1 0.9</size></box></geometry>
+        <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="leg_4">
+      <pose>-0.25 0 -0.55 0 0 0</pose>
+      <collision name="leg_4_collision"><geometry><box><size>0.1 0.1 0.9</size></box></geometry></collision>
+      <visual name="leg_4_visual"><geometry><box><size>0.1 0.1 0.9</size></box></geometry>
+        <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="leg_5">
+      <pose>0.25 3.2 -0.55 0 0 0</pose>
+      <collision name="leg_5_collision"><geometry><box><size>0.1 0.1 0.9</size></box></geometry></collision>
+      <visual name="leg_5_visual"><geometry><box><size>0.1 0.1 0.9</size></box></geometry>
+        <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="leg_6">
+      <pose>-0.25 3.2 -0.55 0 0 0</pose>
+      <collision name="leg_6_collision"><geometry><box><size>0.1 0.1 0.9</size></box></geometry></collision>
+      <visual name="leg_6_visual"><geometry><box><size>0.1 0.1 0.9</size></box></geometry>
+        <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+      </visual>
+    </link>
+
+    <!-- horizontal cross-brace, one each side, for a visible frame look -->
+    <link name="brace_a">
+      <pose>0.25 0 -0.95 0 0 0</pose>
+      <visual name="brace_a_visual"><geometry><box><size>0.08 6.6 0.08</size></box></geometry>
+        <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="brace_b">
+      <pose>-0.25 0 -0.95 0 0 0</pose>
+      <visual name="brace_b_visual"><geometry><box><size>0.08 6.6 0.08</size></box></geometry>
+        <material><ambient>0.35 0.35 0.38 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,1100 @@
+<?xml version="1.0"?>
+<sdf version="1.11">
+  <model name='Bimanual_agv'>
+    <!--
+      Bimanual Agv approximation v2: body geometry (agv_base-derived) with two
+      REAL Duatic DynaArm single-arm chains welded on via fixed joints.
+
+      Arm bend re-baked from scratch (shoulder_flexion=-1.70, elbow_flexion=0,
+      wrist_flexion=-0.90 rad) after discovering numerically (gz model -l) that
+      the arm's natural rest pose reaches nearly straight UP (+0.95m local Z) -
+      the old bake (-1.0/1.3/-0.3, inherited from the original duatic_dual_arm)
+      only partially folded that and still ended up net-upward. Verified via a
+      forward-kinematics search across the joint's real limits
+      (shoulder_flexion in [-1.72,1.72], elbow_flexion in [0,3.09]): a
+      simultaneous strongly-forward AND strongly-down reach is NOT reachable
+      using flexion alone within those limits - the best achievable local
+      reach (relative to the mount) is x=+0.902 (forward), z=-0.249 (down).
+
+      Mount joints (body_to_left_arm/body_to_right_arm) carry a moderate
+      pitch=0.5 rad (~29 deg) forward-down tilt, matching a genuinely slanted
+      shoulder surface (the body's shoulder-block/arm-mount visuals are angled
+      to match exactly, so the arm's flange sits flush against the block
+      instead of floating at a mismatched angle), plus yaw=-+0.25 rad mirrored
+      for left/right convergence toward the centerline. Combined effect
+      verified via gz model -l: both hands land near (x=0.65, y=~0.01, z=0.50)
+      in world coordinates - forward and down, converging near center,
+      matching the reference photo. See LAYOUT.md for the full derivation.
+      -->
+    
+    <static>true</static>
+
+    <link name="body">
+      <pose>0 0 0 0 0 0</pose>
+
+      <visual name="chassis_center">
+        <pose>0 0 0.17 0 0 0</pose>
+        <geometry><box><size>0.52 0.82 0.30</size></box></geometry>
+        <material><ambient>0.045 0.055 0.065 1</ambient><diffuse>0.045 0.055 0.065 1</diffuse></material>
+      </visual>
+
+      <visual name="chassis_front_back">
+        <pose>0 0 0.17 0 0 0</pose>
+        <geometry><box><size>0.72 0.52 0.30</size></box></geometry>
+        <material><ambient>0.045 0.055 0.065 1</ambient><diffuse>0.045 0.055 0.065 1</diffuse></material>
+      </visual>
+
+      <visual name="corner_fl">
+        <pose>0.26 0.26 0.17 1.57079632679 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>0.30</length></cylinder></geometry>
+        <material><ambient>0.045 0.055 0.065 1</ambient><diffuse>0.045 0.055 0.065 1</diffuse></material>
+      </visual>
+      <visual name="corner_fr">
+        <pose>0.26 -0.26 0.17 1.57079632679 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>0.30</length></cylinder></geometry>
+        <material><ambient>0.045 0.055 0.065 1</ambient><diffuse>0.045 0.055 0.065 1</diffuse></material>
+      </visual>
+      <visual name="corner_rl">
+        <pose>-0.26 0.26 0.17 1.57079632679 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>0.30</length></cylinder></geometry>
+        <material><ambient>0.045 0.055 0.065 1</ambient><diffuse>0.045 0.055 0.065 1</diffuse></material>
+      </visual>
+      <visual name="corner_rr">
+        <pose>-0.26 -0.26 0.17 1.57079632679 0 0</pose>
+        <geometry><cylinder><radius>0.13</radius><length>0.30</length></cylinder></geometry>
+        <material><ambient>0.045 0.055 0.065 1</ambient><diffuse>0.045 0.055 0.065 1</diffuse></material>
+      </visual>
+
+      <visual name="upper_deck">
+        <pose>-0.015 0 0.335 0 0 0</pose>
+        <geometry><box><size>0.56 0.68 0.07</size></box></geometry>
+        <material><ambient>0.085 0.095 0.11 1</ambient><diffuse>0.085 0.095 0.11 1</diffuse></material>
+      </visual>
+
+      <visual name="accent_front">
+        <pose>0.362 0 0.225 0 0 0</pose>
+        <geometry><box><size>0.008 0.58 0.025</size></box></geometry>
+        <material><ambient>0.88 0.89 0.90 1</ambient><diffuse>0.88 0.89 0.90 1</diffuse></material>
+      </visual>
+      <visual name="accent_left">
+        <pose>0 0.412 0.225 0 0 0</pose>
+        <geometry><box><size>0.50 0.008 0.025</size></box></geometry>
+        <material><ambient>0.88 0.89 0.90 1</ambient><diffuse>0.88 0.89 0.90 1</diffuse></material>
+      </visual>
+      <visual name="accent_right">
+        <pose>0 -0.412 0.225 0 0 0</pose>
+        <geometry><box><size>0.50 0.008 0.025</size></box></geometry>
+        <material><ambient>0.88 0.89 0.90 1</ambient><diffuse>0.88 0.89 0.90 1</diffuse></material>
+      </visual>
+      <visual name="accent_rear">
+        <pose>-0.362 0 0.225 0 0 0</pose>
+        <geometry><box><size>0.008 0.58 0.025</size></box></geometry>
+        <material><ambient>0.88 0.89 0.90 1</ambient><diffuse>0.88 0.89 0.90 1</diffuse></material>
+      </visual>
+
+      <visual name="front_sensor_housing">
+        <pose>0.382 0 0.245 0 1.57079632679 0</pose>
+        <geometry><cylinder><radius>0.045</radius><length>0.045</length></cylinder></geometry>
+        <material><ambient>0.004 0.006 0.009 1</ambient><diffuse>0.004 0.006 0.009 1</diffuse></material>
+      </visual>
+      <visual name="front_sensor_lens">
+        <pose>0.407 0 0.245 0 1.57079632679 0</pose>
+        <geometry><cylinder><radius>0.025</radius><length>0.006</length></cylinder></geometry>
+        <material><ambient>0.015 0.055 0.085 1</ambient><diffuse>0.015 0.055 0.085 1</diffuse></material>
+      </visual>
+
+      <visual name="torso_lower">
+        <pose>0 0 0.62 0 0 0</pose>
+        <geometry><box><size>0.30 0.24 0.50</size></box></geometry>
+        <material><ambient>0.085 0.095 0.11 1</ambient><diffuse>0.085 0.095 0.11 1</diffuse></material>
+      </visual>
+      <visual name="torso_upper">
+        <pose>0 0 0.985 0 0 0</pose>
+        <geometry><box><size>0.23 0.19 0.23</size></box></geometry>
+        <material><ambient>0.045 0.055 0.065 1</ambient><diffuse>0.045 0.055 0.065 1</diffuse></material>
+      </visual>
+      <visual name="torso_front_accent">
+        <pose>0.151 0 0.735 0 0 0</pose>
+        <geometry><box><size>0.012 0.13 0.73</size></box></geometry>
+        <material><ambient>0.88 0.89 0.90 1</ambient><diffuse>0.88 0.89 0.90 1</diffuse></material>
+      </visual>
+
+      <visual name="yoke_core">
+        <pose>0 0 1.15 0 0 0</pose>
+        <geometry><box><size>0.38 0.30 0.10</size></box></geometry>
+        <material><ambient>0.085 0.095 0.11 1</ambient><diffuse>0.085 0.095 0.11 1</diffuse></material>
+      </visual>
+      <visual name="left_shoulder_block">
+        <pose>0 0.18 1.15 0 0.5 -0.25</pose>
+        <geometry><box><size>0.22 0.13 0.10</size></box></geometry>
+        <material><ambient>0.62 0.64 0.67 1</ambient><diffuse>0.62 0.64 0.67 1</diffuse></material>
+      </visual>
+      <visual name="right_shoulder_block">
+        <pose>0 -0.18 1.15 0 0.5 0.25</pose>
+        <geometry><box><size>0.22 0.13 0.10</size></box></geometry>
+        <material><ambient>0.62 0.64 0.67 1</ambient><diffuse>0.62 0.64 0.67 1</diffuse></material>
+      </visual>
+
+      <visual name="left_blue_accent">
+        <pose>0.105 0.145 1.20 0 0 0</pose>
+        <geometry><box><size>0.045 0.075 0.018</size></box></geometry>
+        <material><ambient>0.04 0.38 0.95 1</ambient><diffuse>0.04 0.38 0.95 1</diffuse></material>
+      </visual>
+      <visual name="right_blue_accent">
+        <pose>0.105 -0.145 1.20 0 0 0</pose>
+        <geometry><box><size>0.045 0.075 0.018</size></box></geometry>
+        <material><ambient>0.04 0.38 0.95 1</ambient><diffuse>0.04 0.38 0.95 1</diffuse></material>
+      </visual>
+
+      <visual name="head_main">
+        <pose>0.11 0 1.315 0 0 0</pose><!-- -->
+        <geometry><box><size>0.16 0.22 0.15</size></box></geometry>
+        <material><ambient>0.045 0.055 0.065 1</ambient><diffuse>0.045 0.055 0.065 1</diffuse></material>
+      </visual>
+      <visual name="head_cap">
+        <pose>0.12 0 1.395 0 0 0</pose>
+        <geometry><box><size>0.13 0.19 0.025</size></box></geometry>
+        <material><ambient>0.62 0.64 0.67 1</ambient><diffuse>0.62 0.64 0.67 1</diffuse></material>
+      </visual>
+      <visual name="head_camera_panel">
+        <pose>0.202 0 1.325 0 0 0</pose>
+        <geometry><box><size>0.012 0.13 0.065</size></box></geometry>
+        <material><ambient>0.004 0.006 0.009 1</ambient><diffuse>0.004 0.006 0.009 1</diffuse></material>
+      </visual>
+
+      <visual name="arm_mount_left">
+        <pose>0 0.18 1.15 0 0.5 -0.25</pose>
+        <geometry><box><size>0.12 0.10 0.08</size></box></geometry>
+        <material><ambient>0.62 0.64 0.67 1</ambient><diffuse>0.62 0.64 0.67 1</diffuse></material>
+      </visual>
+      <visual name="arm_mount_right">
+        <pose>0 -0.18 1.15 0 0.5 0.25</pose>
+        <geometry><box><size>0.12 0.10 0.08</size></box></geometry>
+        <material><ambient>0.62 0.64 0.67 1</ambient><diffuse>0.62 0.64 0.67 1</diffuse></material>
+      </visual>
+
+      <visual name="wheel_front_left_tire">
+        <pose>0.255 0.405 0.105 1.57079632679 0 0</pose>
+        <geometry><cylinder><radius>0.10</radius><length>0.055</length></cylinder></geometry>
+        <material><ambient>0.018 0.018 0.02 1</ambient><diffuse>0.018 0.018 0.02 1</diffuse></material>
+      </visual>
+      <visual name="wheel_front_right_tire">
+        <pose>0.255 -0.405 0.105 1.57079632679 0 0</pose>
+        <geometry><cylinder><radius>0.10</radius><length>0.055</length></cylinder></geometry>
+        <material><ambient>0.018 0.018 0.02 1</ambient><diffuse>0.018 0.018 0.02 1</diffuse></material>
+      </visual>
+      <visual name="wheel_rear_left_tire">
+        <pose>-0.255 0.405 0.105 1.57079632679 0 0</pose>
+        <geometry><cylinder><radius>0.10</radius><length>0.055</length></cylinder></geometry>
+        <material><ambient>0.018 0.018 0.02 1</ambient><diffuse>0.018 0.018 0.02 1</diffuse></material>
+      </visual>
+      <visual name="wheel_rear_right_tire">
+        <pose>-0.255 -0.405 0.105 1.57079632679 0 0</pose>
+        <geometry><cylinder><radius>0.10</radius><length>0.055</length></cylinder></geometry>
+        <material><ambient>0.018 0.018 0.02 1</ambient><diffuse>0.018 0.018 0.02 1</diffuse></material>
+      </visual>
+
+      <collision name="base_collision">
+        <pose>0 0 0.22 0 0 0</pose>
+        <geometry><box><size>0.72 0.82 0.44</size></box></geometry>
+      </collision>
+    </link>
+
+
+    <joint name='body_to_left_arm' type='fixed'>
+      <pose relative_to='body'>0 0.18 1.15 -1.5708 0.5 -0.25</pose>
+      <parent>body</parent>
+      <child>left_base_link</child>
+    </joint>
+<link name='left_base_link'>
+      <pose relative_to='body_to_left_arm'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0024320499999999998 0.002508610000000001 0.052993060000000008 0 0 0</pose>
+        <mass>1.9421978799999999</mass>
+        <inertia>
+          <ixx>0.0043481499999999977</ixx>
+          <ixy>0.00028866999999999999</ixy>
+          <ixz>-0.00015924999999999999</ixz>
+          <iyy>0.0044654199999999986</iyy>
+          <iyz>-0.00015771000000000001</iyz>
+          <izz>0.0044617399999999996</izz>
+        </inertia>
+      </inertial>
+      <collision name='base_link_fixed_joint_lump__base_collision'>
+        <pose>0 0 0.050000000000000003 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.10000000000000001</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='base_link_fixed_joint_lump__base_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/base_mesh.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.990196109 1 1 1</diffuse>
+          <ambient>0.990196109 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='left_shoulder_rotation' type='revolute'>
+      <pose relative_to='left_base_link'>0.0 0.0 0.1105 0.000000000000000 0.000000000000000 0.000000000000000</pose>
+      <parent>left_base_link</parent>
+      <child>left_shoulder</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-4.3123889803850002</lower>
+          <upper>4.3123889803850002</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='left_shoulder'>
+      <pose relative_to='left_shoulder_rotation'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>1.2e-05 0.00048000000000000001 0.039513 0 0 0</pose>
+        <mass>2.825469</mass>
+        <inertia>
+          <ixx>0.013069000000000001</ixx>
+          <ixy>3.3000000000000003e-05</ixy>
+          <ixz>-1.9999999999999999e-06</ixz>
+          <iyy>0.0047930000000000004</iyy>
+          <iyz>-4.6e-05</iyz>
+          <izz>0.012241999999999999</izz>
+        </inertia>
+      </inertial>
+      <collision name='shoulder_collision'>
+        <pose>0 0 0.050000000000000003 1.570796326795 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.25</length>
+            <radius>0.059999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='shoulder_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/shoulder_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='left_shoulder_flexion' type='revolute'>
+      <pose relative_to='left_shoulder'>0.0 0.0 0.047 1.570796326794897 0.129203673205103 0.000000000000103</pose>
+      <parent>left_shoulder</parent>
+      <child>left_upperarm</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.7207963267949999</lower>
+          <upper>1.7207963267949999</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='left_upperarm'>
+      <pose relative_to='left_shoulder_flexion'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.20391301000000001 -5.2800000000000003e-06 -0.00015223999999999999 0 0 0</pose>
+        <mass>2.1204046399999998</mass>
+        <inertia>
+          <ixx>0.00155499</ixx>
+          <ixy>9.7999999999999993e-07</ixy>
+          <ixz>4.108e-05</ixz>
+          <iyy>0.050679340000000003</iyy>
+          <iyz>-1.4300000000000001e-06</iyz>
+          <izz>0.050713099999999997</izz>
+        </inertia>
+      </inertial>
+      <collision name='upperarm_collision'>
+        <pose>0.14999999999999999 0 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.40000000000000002</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='upperarm_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/upperarm_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='left_elbow_flexion' type='revolute'>
+      <pose relative_to='left_upperarm'>0.41270000000000001 0 0 0 0 0</pose>
+      <parent>left_upperarm</parent>
+      <child>left_elbow</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>3.0915926535899998</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='left_elbow'>
+      <pose relative_to='left_elbow_flexion'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0038758612276548051 -0.07808155288187367 -0.00026895328412316992 0 0 0</pose>
+        <mass>0.82420236999999996</mass>
+        <inertia>
+          <ixx>0.0010763554136289789</ixx>
+          <ixy>4.3052590449360873e-05</ixy>
+          <ixz>-3.9882464680886172e-06</ixz>
+          <iyy>0.00087224904955484641</iyy>
+          <iyz>-1.188776972056003e-05</iyz>
+          <izz>0.0011416643183363459</izz>
+        </inertia>
+      </inertial>
+      <collision name='elbow_collision'>
+        <pose>-0.01 -0.050000000000000003 0 1.570796326795 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.20000000000000001</length>
+            <radius>0.065000000000000002</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name='elbow_camera_mount_collision_1'>
+        <pose>0.034500000000000003 -0.1235 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name='elbow_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/elbow_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='elbow_camera_mount_visual_1'>
+        <pose>0.034500000000000003 -0.1235 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='left_forearm_rotation' type='revolute'>
+      <pose relative_to='left_elbow'>0.026200000000000001 -0.085500000000000007 0 0 1.5707963267948966 0</pose>
+      <parent>left_elbow</parent>
+      <child>left_forearm</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-4.7123889803850014</lower>
+          <upper>4.7123889803850014</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='left_forearm'>
+      <pose relative_to='left_forearm_rotation'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.0015679999999999999 4.6e-05 0.29216300000000001 0 0 0</pose>
+        <mass>1.2372460000000001</mass>
+        <inertia>
+          <ixx>0.033871999999999999</ixx>
+          <ixy>1.9999999999999999e-06</ixy>
+          <ixz>-0.00027599999999999999</ixz>
+          <iyy>0.033868000000000002</iyy>
+          <iyz>1.8e-05</iyz>
+          <izz>0.001041</izz>
+        </inertia>
+      </inertial>
+      <collision name='forearm_collision'>
+        <pose>0 0 0.20000000000000001 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.40000000000000002</length>
+            <radius>0.040000000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='forearm_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/forearm_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='left_wrist_flexion' type='revolute'>
+      <pose relative_to='left_forearm'>0.0295 0.0 0.4207 -1.570796326794897 -0.070796326794896 1.570796326794897</pose>
+      <parent>left_forearm</parent>
+      <child>left_wrist_1</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.820796326795</lower>
+          <upper>1.820796326795</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='left_wrist_1'>
+      <pose relative_to='left_wrist_flexion'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.079684068290325913 -5.0336232210865317e-05 0.023312418003988131 0 0 0</pose>
+        <mass>1.1510748200000001</mass>
+        <inertia>
+          <ixx>0.00066125650661198266</ixx>
+          <ixy>7.6240232336046732e-07</ixy>
+          <ixz>0.0001160260684851776</ixz>
+          <iyy>0.00088682225150775451</iyy>
+          <iyz>-7.8796906038095901e-07</iyz>
+          <izz>0.00078343574996765121</izz>
+        </inertia>
+      </inertial>
+      <collision name='wrist_1_collision'>
+        <pose>0 0 0.025000000000000001 0 0 1.570796326795</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name='wrist_1_camera_mount_collision_1'>
+        <pose>0.032000000000000001 0 -0.017000000000000001 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name='wrist_1_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/wrist1_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='wrist_1_camera_mount_visual_1'>
+        <pose>0.032000000000000001 0 -0.017000000000000001 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='left_wrist_rotation' type='revolute'>
+      <pose relative_to='left_wrist_1'>0.11700000000000001 0 0.029499999999999998 0 1.5707963267948966 0</pose>
+      <parent>left_wrist_1</parent>
+      <child>left_wrist_2</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.570796326795</lower>
+          <upper>4.7123889803850014</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='left_wrist_2'>
+      <pose relative_to='left_wrist_rotation'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.00044775077836881608 5.4559555369917642e-06 0.0035630962287523079 0 0 0</pose>
+        <mass>0.048840599999999998</mass>
+        <inertia>
+          <ixx>1.379017783661717e-05</ixx>
+          <ixy>-2.4939718355143351e-12</ixy>
+          <ixz>8.2485263082875029e-08</ixz>
+          <iyy>1.43203824775858e-05</iyy>
+          <iyz>3.0283554005849402e-11</iyz>
+          <izz>2.7120204701747972e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name='wrist_2_collision'>
+        <pose>0.0050000000000000001 0 -0.035000000000000003 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.089999999999999997</length>
+            <radius>0.051999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name='wrist_2_fixed_joint_lump__flange_collision_1'>
+        <pose>0 0 0.0089999999999999993 0 0 1.570796326795</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <kp>10000</kp>
+              <kd>10</kd>
+            </ode>
+          </contact>
+          <friction>
+            <ode>
+              <mu>0.80000000000000004</mu>
+              <mu2>0.80000000000000004</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name='wrist_2_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/wrist2_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='wrist_2_fixed_joint_lump__flange_visual_1'>
+        <pose>0 0 0.0089999999999999993 0 0 1.570796326795</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+    <frame name='left_joint_base' attached_to='left_base_link'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='left_base' attached_to='left_joint_base'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='left_elbow_camera' attached_to='left_elbow'>
+      <pose>0.034500000000000003 -0.1235 0 0 0 0</pose>
+    </frame>
+    <frame name='left_elbow_camera_mount' attached_to='left_elbow_camera'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='left_wrist_flexion_camera' attached_to='left_wrist_1'>
+      <pose>0.032000000000000001 0 -0.017000000000000001 0 0 0</pose>
+    </frame>
+    <frame name='left_wrist_1_camera_mount' attached_to='left_wrist_flexion_camera'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='left_flange_fix_joint' attached_to='left_wrist_2'>
+      <pose>0 0 0.0089999999999999993 0 0 1.570796326795</pose>
+    </frame>
+    <frame name='left_flange' attached_to='left_flange_fix_joint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+
+
+    <joint name='body_to_right_arm' type='fixed'>
+      <pose relative_to='body'>0 -0.18 1.15 1.5708 0.5 0.25</pose>
+      <parent>body</parent>
+      <child>right_base_link</child>
+    </joint>
+<link name='right_base_link'>
+      <pose relative_to='body_to_right_arm'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0024320499999999998 0.002508610000000001 0.052993060000000008 0 0 0</pose>
+        <mass>1.9421978799999999</mass>
+        <inertia>
+          <ixx>0.0043481499999999977</ixx>
+          <ixy>0.00028866999999999999</ixy>
+          <ixz>-0.00015924999999999999</ixz>
+          <iyy>0.0044654199999999986</iyy>
+          <iyz>-0.00015771000000000001</iyz>
+          <izz>0.0044617399999999996</izz>
+        </inertia>
+      </inertial>
+      <collision name='base_link_fixed_joint_lump__base_collision'>
+        <pose>0 0 0.050000000000000003 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.10000000000000001</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='base_link_fixed_joint_lump__base_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/base_mesh.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.990196109 1 1 1</diffuse>
+          <ambient>0.990196109 1 1 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name='right_shoulder_rotation' type='revolute'>
+      <pose relative_to='right_base_link'>0.0 0.0 0.1105 0.000000000000000 0.000000000000000 0.000000000000000</pose>
+      <parent>right_base_link</parent>
+      <child>right_shoulder</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-4.3123889803850002</lower>
+          <upper>4.3123889803850002</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='right_shoulder'>
+      <pose relative_to='right_shoulder_rotation'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>1.2e-05 0.00048000000000000001 0.039513 0 0 0</pose>
+        <mass>2.825469</mass>
+        <inertia>
+          <ixx>0.013069000000000001</ixx>
+          <ixy>3.3000000000000003e-05</ixy>
+          <ixz>-1.9999999999999999e-06</ixz>
+          <iyy>0.0047930000000000004</iyy>
+          <iyz>-4.6e-05</iyz>
+          <izz>0.012241999999999999</izz>
+        </inertia>
+      </inertial>
+      <collision name='shoulder_collision'>
+        <pose>0 0 0.050000000000000003 1.570796326795 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.25</length>
+            <radius>0.059999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='shoulder_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/shoulder_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='right_shoulder_flexion' type='revolute'>
+      <pose relative_to='right_shoulder'>0.0 0.0 0.047 1.570796326794897 0.129203673205103 0.000000000000103</pose>
+      <parent>right_shoulder</parent>
+      <child>right_upperarm</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.7207963267949999</lower>
+          <upper>1.7207963267949999</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='right_upperarm'>
+      <pose relative_to='right_shoulder_flexion'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.20391301000000001 -5.2800000000000003e-06 -0.00015223999999999999 0 0 0</pose>
+        <mass>2.1204046399999998</mass>
+        <inertia>
+          <ixx>0.00155499</ixx>
+          <ixy>9.7999999999999993e-07</ixy>
+          <ixz>4.108e-05</ixz>
+          <iyy>0.050679340000000003</iyy>
+          <iyz>-1.4300000000000001e-06</iyz>
+          <izz>0.050713099999999997</izz>
+        </inertia>
+      </inertial>
+      <collision name='upperarm_collision'>
+        <pose>0.14999999999999999 0 0 0 1.5707963267948966 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.40000000000000002</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='upperarm_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/upperarm_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='right_elbow_flexion' type='revolute'>
+      <pose relative_to='right_upperarm'>0.41270000000000001 0 0 0 0 0</pose>
+      <parent>right_upperarm</parent>
+      <child>right_elbow</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>3.0915926535899998</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='right_elbow'>
+      <pose relative_to='right_elbow_flexion'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.0038758612276548051 -0.07808155288187367 -0.00026895328412316992 0 0 0</pose>
+        <mass>0.82420236999999996</mass>
+        <inertia>
+          <ixx>0.0010763554136289789</ixx>
+          <ixy>4.3052590449360873e-05</ixy>
+          <ixz>-3.9882464680886172e-06</ixz>
+          <iyy>0.00087224904955484641</iyy>
+          <iyz>-1.188776972056003e-05</iyz>
+          <izz>0.0011416643183363459</izz>
+        </inertia>
+      </inertial>
+      <collision name='elbow_collision'>
+        <pose>-0.01 -0.050000000000000003 0 1.570796326795 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.20000000000000001</length>
+            <radius>0.065000000000000002</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name='elbow_camera_mount_collision_1'>
+        <pose>0.034500000000000003 -0.1235 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name='elbow_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/elbow_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='elbow_camera_mount_visual_1'>
+        <pose>0.034500000000000003 -0.1235 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='right_forearm_rotation' type='revolute'>
+      <pose relative_to='right_elbow'>0.026200000000000001 -0.085500000000000007 0 0 1.5707963267948966 0</pose>
+      <parent>right_elbow</parent>
+      <child>right_forearm</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-4.7123889803850014</lower>
+          <upper>4.7123889803850014</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='right_forearm'>
+      <pose relative_to='right_forearm_rotation'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>-0.0015679999999999999 4.6e-05 0.29216300000000001 0 0 0</pose>
+        <mass>1.2372460000000001</mass>
+        <inertia>
+          <ixx>0.033871999999999999</ixx>
+          <ixy>1.9999999999999999e-06</ixy>
+          <ixz>-0.00027599999999999999</ixz>
+          <iyy>0.033868000000000002</iyy>
+          <iyz>1.8e-05</iyz>
+          <izz>0.001041</izz>
+        </inertia>
+      </inertial>
+      <collision name='forearm_collision'>
+        <pose>0 0 0.20000000000000001 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.40000000000000002</length>
+            <radius>0.040000000000000001</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='forearm_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/forearm_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='right_wrist_flexion' type='revolute'>
+      <pose relative_to='right_forearm'>0.0295 0.0 0.4207 -1.570796326794897 -0.070796326794896 1.570796326794897</pose>
+      <parent>right_forearm</parent>
+      <child>right_wrist_1</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.820796326795</lower>
+          <upper>1.820796326795</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='right_wrist_1'>
+      <pose relative_to='right_wrist_flexion'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.079684068290325913 -5.0336232210865317e-05 0.023312418003988131 0 0 0</pose>
+        <mass>1.1510748200000001</mass>
+        <inertia>
+          <ixx>0.00066125650661198266</ixx>
+          <ixy>7.6240232336046732e-07</ixy>
+          <ixz>0.0001160260684851776</ixz>
+          <iyy>0.00088682225150775451</iyy>
+          <iyz>-7.8796906038095901e-07</iyz>
+          <izz>0.00078343574996765121</izz>
+        </inertia>
+      </inertial>
+      <collision name='wrist_1_collision'>
+        <pose>0 0 0.025000000000000001 0 0 1.570796326795</pose>
+        <geometry>
+          <cylinder>
+            <length>0.125</length>
+            <radius>0.050000000000000003</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name='wrist_1_camera_mount_collision_1'>
+        <pose>0.032000000000000001 0 -0.017000000000000001 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name='wrist_1_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/wrist1_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='wrist_1_camera_mount_visual_1'>
+        <pose>0.032000000000000001 0 -0.017000000000000001 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='right_wrist_rotation' type='revolute'>
+      <pose relative_to='right_wrist_1'>0.11700000000000001 0 0.029499999999999998 0 1.5707963267948966 0</pose>
+      <parent>right_wrist_1</parent>
+      <child>right_wrist_2</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1.570796326795</lower>
+          <upper>4.7123889803850014</upper>
+          <effort>40</effort>
+          <velocity>4</velocity>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='right_wrist_2'>
+      <pose relative_to='right_wrist_rotation'>0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0.00044775077836881608 5.4559555369917642e-06 0.0035630962287523079 0 0 0</pose>
+        <mass>0.048840599999999998</mass>
+        <inertia>
+          <ixx>1.379017783661717e-05</ixx>
+          <ixy>-2.4939718355143351e-12</ixy>
+          <ixz>8.2485263082875029e-08</ixz>
+          <iyy>1.43203824775858e-05</iyy>
+          <iyz>3.0283554005849402e-11</iyz>
+          <izz>2.7120204701747972e-05</izz>
+        </inertia>
+      </inertial>
+      <collision name='wrist_2_collision'>
+        <pose>0.0050000000000000001 0 -0.035000000000000003 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.089999999999999997</length>
+            <radius>0.051999999999999998</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name='wrist_2_fixed_joint_lump__flange_collision_1'>
+        <pose>0 0 0.0089999999999999993 0 0 1.570796326795</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode>
+              <kp>10000</kp>
+              <kd>10</kd>
+            </ode>
+          </contact>
+          <friction>
+            <ode>
+              <mu>0.80000000000000004</mu>
+              <mu2>0.80000000000000004</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name='wrist_2_visual'>
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>1 1 1</scale>
+            <uri>model://Bimanual_agv/meshes/baracuda12/wrist2_mesh.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='wrist_2_fixed_joint_lump__flange_visual_1'>
+        <pose>0 0 0.0089999999999999993 0 0 1.570796326795</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.01 0.01</size>
+          </box>
+        </geometry>
+      </visual>
+    </link>
+    <frame name='right_joint_base' attached_to='right_base_link'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='right_base' attached_to='right_joint_base'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='right_elbow_camera' attached_to='right_elbow'>
+      <pose>0.034500000000000003 -0.1235 0 0 0 0</pose>
+    </frame>
+    <frame name='right_elbow_camera_mount' attached_to='right_elbow_camera'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='right_wrist_flexion_camera' attached_to='right_wrist_1'>
+      <pose>0.032000000000000001 0 -0.017000000000000001 0 0 0</pose>
+    </frame>
+    <frame name='right_wrist_1_camera_mount' attached_to='right_wrist_flexion_camera'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name='right_flange_fix_joint' attached_to='right_wrist_2'>
+      <pose>0 0 0.0089999999999999993 0 0 1.570796326795</pose>
+    </frame>
+    <frame name='right_flange' attached_to='right_flange_fix_joint'>
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+
+    <!-- Held delivery package: both hands' wrist_flexion joints were rotated
+         (+2.4 rad extra, on top of their existing pose; body_to_left_arm/
+         body_to_right_arm mount joints untouched) so the grippers face each
+         other instead of outward; verified via FK against gz model -l:
+         left hand -> (0.754, +0.067, 0.735) facing (0.41, +0.91, -0.10),
+         right hand -> (0.754, -0.067, 0.735) facing (0.41, -0.91, -0.10).
+         This box sits at the midpoint between them. -->
+    <joint name='body_to_held_box' type='fixed'>
+      <pose relative_to='body'>0.754 0 0.735 0 0 0</pose>
+      <parent>body</parent>
+      <child>held_box</child>
+    </joint>
+    <link name='held_box'>
+      <pose relative_to='body_to_held_box'>0 0 0 0 0 0</pose>
+      <visual name='held_box_visual'>
+        <geometry><box><size>0.20 0.20 0.18</size></box></geometry>
+        <material><ambient>0.55 0.38 0.22 1</ambient><diffuse>0.55 0.38 0.22 1</diffuse></material>
+      </visual>
+      <visual name='held_box_tape'>
+        <pose>0 0 0.001 0 0 0</pose>
+        <geometry><box><size>0.20 0.05 0.181</size></box></geometry>
+        <material><ambient>0.85 0.8 0.6 1</ambient><diffuse>0.85 0.8 0.6 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

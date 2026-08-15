@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="http://download.ros.org/schema/package_format3.xsl"?>
+<package format="3">
+  <name>warehouse_description</name>
+  <version>0.1.0</version>
+  <description>
+    Self-contained SDF models (bin, infeed conveyor, outbound conveyor,
+    T-junction header, lane stub, trailer) for the CYNLR warehouse
+    cargo-loading static world. Model geometry is generated from
+    warehouse_gz's YAML config by warehouse_gz/scripts/generate_world.py;
+    the .sdf.jinja templates in each model directory are the source of
+    truth, model.sdf is the generated, launchable artifact.
+  </description>
+  <maintainer email="shubhamt2897@gmail.com">shubham</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

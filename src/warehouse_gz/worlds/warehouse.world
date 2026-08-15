@@ -1,0 +1,861 @@
+<?xml version="1.0"?>
+<!--
+  CYNLR warehouse cargo-loading world (static scene only — no robots, no
+  controllers). Hand-authored SDF; every value here matches
+  warehouse_gz/config/warehouse_config.yaml (kept as the documented
+  reference of STATED vs ASSUMPTION values — see LAYOUT.md for the full
+  derivation of every coordinate below "layout-from-image").
+
+  Flow: TWO parallel infeed lines near the back wall (one per truck lane,
+  per the brief photo showing 2 collection totes), each ROTATED 90 deg so
+  the belt runs along world Y (parallel to the back wall, matching the
+  brief image's roller lanes, which run across the building near the back
+  wall rather than straight out from it): infeed_conveyor_N (A), 9.5 m
+  long (reduced from the floor's full 11.0 m Y-extent by 1.5 m, reclaimed
+  at the discharge end per explicit request so the AGV sits directly in
+  line with — not offset from — the belt's end and packages fall straight
+  into the bin) -> bin_N (B/C) at the belt's discharge end (the bin itself
+  is NOT separately rotated — its long 900mm side already faces across
+  the 0.8m belt width because the belt is what turned, matching the totes
+  photo) -> bin_agv_N, a low-profile tracked lift AGV positioned directly
+  UNDER bin_N (collection_zone_N marks the pad at that same spot) — this
+  AGV is what actually carries the bin to sort_pad, not a physical
+  conveyor, so it can bridge the change in axis. From there, world +X is the dock-ward
+  flow direction (trucks arrayed along Y): sort_pad (merges both lines)
+  -> outbound_conveyor -> tjunction_header -> the floor's elevated deck
+  continues across dock_platform + dock_plate_N (a raised metal-frame
+  platform + flush bridging plate at each truck's threshold) -> lane_1/
+  lane_2 (telescopic_conveyor, shown extended, reaching past the truck's
+  open end into the cargo interior) -> truck_1/truck_2 (D/E), each with
+  a center aisle_N clearance marker (the tracked-AGV working corridor),
+  a Duatic Alpha approximation (duatic_alpha: hand-authored wheeled base +
+  torso + shoulder yoke, with two REAL Duatic DynaArm arm chains from
+  github.com/Duatic/duatic_dynaarm welded on via fixed joints),
+  statically posed reaching down toward the shelf on each side, and two
+  shelving units (truckN_shelf_left
+  / truckN_shelf_right, element E) per the "Storing packages Inside the
+  Truck" photo. Each trailer's cargo floor is flush with the warehouse
+  floor (Z=0, the STORAGE area) while its wheels/cab sit lower, at real
+  outdoor ground level (yard_floor, Z=-dock_height) — the docking/yard
+  area is outside the warehouse door and is not floor height.
+  loading_bay (F) is the 10x10 m marshalling floor in front of the dock;
+  sign_bay/sign_dock are block-letter labels marking it and the truck
+  docking area respectively.
+
+  num_trucks is fixed at 2 for this phase (matches the brief's image count);
+  see README.md for how to add a truck bay by hand if that changes.
+-->
+<sdf version="1.9">
+  <world name="cynlr_warehouse">
+
+    <physics name="default_physics" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"></plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"></plugin>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"></plugin>
+
+    <gravity>0 0 -9.8</gravity>
+
+    <scene>
+      <ambient>0.5 0.5 0.5 1</ambient>
+      <background>0.75 0.82 0.88 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <direction>-0.4 0.2 -0.9</direction>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+    </light>
+
+    <!-- ================================================================
+         STEP 1/2: floor + wall_back (behind the infeed conveyors; the
+         earlier wall_side was removed — it served no purpose, sat
+         confusingly close to the trucks, and nothing docked into it).
+         Nominal height 3 m (ASSUMPTION) — the brief's 20 m figure is
+         building-envelope-only and intentionally not built.
+
+         The warehouse floor (elevated, Z=0) STOPS at X=15.2, just past
+         the telescopic conveyor's base leg and short of the trucks —
+         real loading docks work this way: the raised interior floor
+         ends at a dock platform/door, and the yard outside is at real
+         ground level, dock_height (1.0 m, ASSUMPTION) lower. dock_platform
+         (a raised metal-frame platform, primitives only) + dock_plate
+         (per truck) continue the Z=0 deck from the floor's edge up to
+         each truck's open end, supported by beam-frame legs down to
+         yard_floor — the lower outdoor ground the trucks' wheels sit
+         on. The trucks' own cargo floor (in the trailer model) stays at
+         Z=0 too, so the telescopic conveyor rolls straight across the
+         platform and into the truck — matching "only the storage area
+         is same height as the floor."
+         ================================================================ -->
+    <model name="floor">
+      <static>true</static>
+      <pose>6.6 -0.55 -0.05 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>17.2 11.0 0.1</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>17.2 11.0 0.1</size></box></geometry>
+          <material><ambient>0.55 0.55 0.55 1</ambient><diffuse>0.55 0.55 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <include>
+      <uri>model://dock_platform</uri>
+      <name>dock_platform</name>
+      <pose>15.55 0 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://dock_plate</uri>
+      <name>dock_plate_1</name>
+      <pose>15.87 -1.725 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://dock_plate</uri>
+      <name>dock_plate_2</name>
+      <pose>15.87 1.725 0 0 0 0</pose>
+    </include>
+
+    <model name="yard_floor">
+      <static>true</static>
+      <pose>19.6 0 -1.1 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>8.8 7.0 0.2</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>8.8 7.0 0.2</size></box></geometry>
+          <material><ambient>0.35 0.35 0.35 1</ambient><diffuse>0.35 0.35 0.35 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_back">
+      <static>true</static>
+      <pose>0 -0.55 1.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 11.0 3.0</size></box></geometry></collision>
+        <visual name="visual"><geometry><box><size>0.2 11.0 3.0</size></box></geometry>
+          <material><ambient>0.78 0.75 0.68 1</ambient><diffuse>0.78 0.75 0.68 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Loading bay (F): STATED 10 x 10 m marshalling floor marker, in
+         front of the dock, between the processing chain and the trucks.
+         Kept within the elevated floor's X extent (floor now stops at
+         X=15.2, see "STEP 1/2" above), so the marker doesn't float over
+         the lower yard area. -->
+    <model name="loading_bay">
+      <static>true</static>
+      <pose>10.2 0 0.002 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>10.0 10.0 0.01</size></box></geometry>
+          <material>
+            <ambient>0.3 0.5 0.9 0.3</ambient>
+            <diffuse>0.3 0.5 0.9 0.3</diffuse>
+          </material>
+          <transparency>0.7</transparency>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Zone label signs (block-pixel font on a post, primitives only —
+         no meshes/textures) so zones are identifiable by an actual label,
+         not just color-coding. -->
+    <include>
+      <uri>model://sign_bay</uri>
+      <name>sign_bay</name>
+      <pose>9.3 4.5 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sign_dock</uri>
+      <name>sign_dock</name>
+      <pose>14.0 4.0 0 0 0 -1.5708</pose>
+    </include>
+
+    <!-- Restored per explicit request: the two infeed conveyor lines that
+         bring delivery packages in, and the AGVs that collect them at
+         each conveyor's discharge end (bin rests on the AGV's lift
+         plate) — same dimensions/positions as before the sort-zone
+         rebuild. Rotated 90deg so the belt runs parallel to the back
+         wall; belt length 9.5m (floor's 11.0m Y-extent - 1.5m reclaimed
+         at the discharge end); the two lines are 2.5m apart in X. -->
+    <include>
+      <uri>model://infeed_conveyor</uri>
+      <name>infeed_conveyor_1</name>
+      <pose>1.0 -1.3 0 0 0 1.5708</pose>
+    </include>
+    <model name="agv_with_bin_1">
+      <static>true</static>
+      <pose>1.0 4.05 0 0 0 0</pose>
+      <include>
+        <uri>model://bin_agv</uri>
+        <name>bin_agv_1</name>
+        <pose>0 0 0 0 0 0</pose>
+      </include>
+      <include>
+        <uri>model://tote_bin</uri>
+        <name>bin_1</name>
+        <pose>0 0 0.15 0 0 0</pose>
+      </include>
+      <joint name="bin_to_agv_joint" type="fixed">
+        <parent>bin_agv_1::link</parent>
+        <child>bin_1::link</child>
+      </joint>
+    </model>
+
+    <include>
+      <uri>model://infeed_conveyor</uri>
+      <name>infeed_conveyor_2</name>
+      <pose>3.5 -1.3 0 0 0 1.5708</pose>
+    </include>
+    <model name="agv_with_bin_2">
+      <static>true</static>
+      <pose>3.5 4.05 0 0 0 0</pose>
+      <include>
+        <uri>model://bin_agv</uri>
+        <name>bin_agv_2</name>
+        <pose>0 0 0 0 0 0</pose>
+      </include>
+      <include>
+        <uri>model://tote_bin</uri>
+        <name>bin_2</name>
+        <pose>0 0 0.15 0 0 0</pose>
+      </include>
+      <joint name="bin_to_agv_joint" type="fixed">
+        <parent>bin_agv_2::link</parent>
+        <child>bin_2::link</child>
+      </joint>
+    </model>
+
+    <!-- ================================================================
+         SORT ZONE (redesigned per the loading-bay block diagram): one
+         AGV track feeds one bin; a real FANUC M-20iA arm on a pedestal
+         (fanuc_m20ia — ROS-Industrial description, substituted for the
+         unavailable M-20iD/35, see LAYOUT.md) picks each parcel and
+         EITHER drops it on the routing conveyor (send now) OR turns and
+         places it on Buffer 1/2 (hold), riding buffer_rail between the
+         two. No separate buffer robot — third-party software decides
+         send-vs-hold per pick (Camera A) and confirms destination via
+         Camera B over the routing conveyor. Coordinate frame note: this
+         area was redesigned in a bay-centered top-down frame (+X east,
+         +Y north, dock at south) and mapped onto this world's existing
+         frame via old_X = 11.4 - new_Y, old_Y = new_X + 0.3 (lane_1/2
+         and telescopic_1/2 anchored exactly to the kept trucks' Y
+         instead) — see LAYOUT.md for the full derivation table.
+         ================================================================ -->
+    <model name="agv_track_marker">
+      <static>true</static>
+      <pose>8.2 3.9 0.01 0 0 1.5708</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>2.0 0.15 0.02</size></box></geometry>
+          <material><ambient>0.5 0.5 0.5 0.6</ambient><diffuse>0.5 0.5 0.5 0.6</diffuse></material>
+          <transparency>0.4</transparency>
+        </visual>
+      </link>
+    </model>
+
+    <model name="agv_with_sort_bin">
+      <static>true</static>
+      <pose>8.2 2.0 0 0 0 0</pose>
+      <include>
+        <uri>model://bin_agv</uri>
+        <name>sort_bin_agv</name>
+        <pose>0 0 0 0 0 0</pose>
+      </include>
+      <include>
+        <uri>model://sort_bin</uri>
+        <name>sort_bin</name>
+        <pose>0 0 0.15 0 0 0</pose>
+      </include>
+      <joint name="bin_to_agv_joint" type="fixed">
+        <parent>sort_bin_agv::link</parent>
+        <child>sort_bin::link</child>
+      </joint>
+    </model>
+
+    <include>
+      <uri>model://fanuc_m20ia</uri>
+      <name>fanuc_m20ia</name>
+      <pose>8.2 -0.05 0.5 0 0 1.5708</pose>
+    </include>
+
+    <include>
+      <uri>model://camera_unit</uri>
+      <name>camera_A</name>
+      <pose>9.0 1.2 0 0 0 -1.5708</pose>
+    </include>
+
+    <include>
+      <uri>model://buffer_rail</uri>
+      <name>buffer_rail</name>
+      <pose>8.2 -1.45 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://sort_buffer_rack</uri>
+      <name>buffer_1_rack</name>
+      <pose>6.5 -2.0 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://sort_buffer_rack</uri>
+      <name>buffer_2_rack</name>
+      <pose>9.5 -2.0 0 0 0 1.5708</pose>
+    </include>
+
+    <include>
+      <uri>model://routing_conveyor</uri>
+      <name>routing_conveyor</name>
+      <pose>10.125 0.3 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://camera_unit</uri>
+      <name>camera_B</name>
+      <pose>10.4 1.15 0 0 0 -1.5708</pose>
+    </include>
+    <include>
+      <uri>model://operator_display</uri>
+      <name>operator_display</name>
+      <pose>10.4 2.2 0 0 0 1.5708</pose>
+    </include>
+
+    <!-- T-junction sorter, assembled from separate small reusable pieces
+         (omni_square x3, sort_arm_conveyor x2) instead of one baked-in
+         model, so each piece can be repositioned/edited independently.
+         All at world X=11.8, yaw=1.5708 (matches the previous single-
+         model omni_sorter's overall 5.2m span exactly):
+           left square (Y=-1.95, turning point near lane_1)
+           left arm    (Y=-0.825, sort_arm_conveyor)
+           center square (Y=0.3, T crossection, routing_conveyor feeds in)
+           right arm   (Y=1.425, sort_arm_conveyor)
+           right square (Y=2.55, turning point near lane_2)
+         See LAYOUT.md for the derivation. -->
+    <include>
+      <uri>model://omni_square</uri>
+      <name>omni_square_left</name>
+      <pose>11.8 -1.725 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://sort_arm_conveyor</uri>
+      <name>sort_arm_left</name>
+      <pose>11.8 -0.825 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://omni_square</uri>
+      <name>omni_square_center</name>
+      <pose>11.8 0.3 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://sort_arm_conveyor</uri>
+      <name>sort_arm_right</name>
+      <pose>11.8 1.425 0 0 0 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://omni_square</uri>
+      <name>omni_square_right</name>
+      <pose>11.8 1.725 0 0 0 1.5708</pose>
+    </include>
+
+    <include>
+      <uri>model://reject_lane_new</uri>
+      <name>rejection_routing</name>
+      <pose>11.875 2.425 0 0 0 1.5708</pose>
+    </include>
+    <!--
+    <include>
+      <uri>model://reject_station</uri>
+      <name>reject_station</name>
+      <pose>11.2 2.65 0 0 0 -0.785</pose>
+    </include>-->
+
+    <include>
+      <uri>model://sort_lane_new</uri>
+      <name>lane_1</name>
+      <pose>13.25 -1.725 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://sort_lane_new</uri>
+      <name>lane_2</name>
+      <pose>13.25 1.725 0 0 0 0</pose>
+    </include>
+
+<!-- ================================================================
+         STEP 5: trucks (num_trucks=2, matches the brief's image) + one
+         lane per truck + AGV aisle clearance marker per truck + two
+         shelving racks per truck (element E, matches the "Storing
+         packages Inside the Truck" photo), one on each side of the aisle.
+         ================================================================ -->
+    <include>
+      <uri>model://telescopic_conveyor</uri>
+      <name>telescopic_1</name>
+      <pose>14.3 -1.725 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://trailer</uri>
+      <name>truck_1</name>
+      <pose>15.9 -1.725 0 0 0 0</pose>
+    </include>
+    <model name="aisle_1">
+      <static>true</static>
+      <pose>18.845 -1.725 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>5.89 1.0 0.01</size></box></geometry>
+          <material>
+            <ambient>0.95 0.9 0.15 0.5</ambient>
+            <diffuse>0.95 0.9 0.15 0.5</diffuse>
+          </material>
+          <transparency>0.5</transparency>
+        </visual>
+      </link>
+    </model>
+    <include>
+      <uri>model://truck_shelf_rack</uri>
+      <name>truck1_shelf_right</name>
+      <pose>18.85 -2.5625 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://truck_shelf_rack</uri>
+      <name>truck1_shelf_left</name>
+      <pose>18.85 -0.8875 0 0 0 0</pose>
+    </include>
+    <!-- Bimanual_agv approximation: single assembled model (hand-authored
+         wheeled base + torso + shoulder yoke, with two REAL Duatic DynaArm
+         arm chains welded on via fixed joints at the shoulder mounts),
+         see warehouse_description/models/duatic_alpha/model.sdf and
+         LAYOUT.md for the derivation. Replaces the earlier agv_base +
+         duatic_dual_arm pair. Static, reaching forward/down toward each
+         shelf; box_truck1 is a placeholder parcel staged on the base's
+         deck as if just picked. -->
+    <include>
+      <uri>model://Bimanual_agv</uri>
+      <name>Bimanual_agv_1</name>
+      <pose>20.1 -1.725 0 0 0 3.14</pose>
+    </include>
+    <model name="box_truck1">
+      <static>true</static>
+      <pose>20.6 -1.725 0.33 0 0 0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.35 0.3 0.2</size></box></geometry>
+        <material><ambient>0.7 0.55 0.35 1</ambient><diffuse>0.7 0.55 0.35 1</diffuse></material></visual></link>
+    </model>
+
+    <include>
+      <uri>model://telescopic_conveyor</uri>
+      <name>telescopic_2</name>
+      <pose>14.3 1.725 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://trailer</uri>
+      <name>truck_2</name>
+      <pose>15.9 1.725 0 0 0 0</pose>
+    </include>
+    <model name="aisle_2">
+      <static>true</static>
+      <pose>18.845 1.725 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>5.89 1.0 0.01</size></box></geometry>
+          <material>
+            <ambient>0.95 0.9 0.15 0.5</ambient>
+            <diffuse>0.95 0.9 0.15 0.5</diffuse>
+          </material>
+          <transparency>0.5</transparency>
+        </visual>
+      </link>
+    </model>
+    <include>
+      <uri>model://truck_shelf_rack</uri>
+      <name>truck2_shelf_right</name>
+      <pose>18.85 0.8875 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://truck_shelf_rack</uri>
+      <name>truck2_shelf_left</name>
+      <pose>18.85 2.5625 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://Bimanual_agv</uri>
+      <name>Bimanual_agv_2</name>
+      <pose>20.1 1.725 0 0 0 3.14</pose>
+    </include>
+    <model name="box_truck2">
+      <static>true</static>
+      <pose>20.6 1.725 0.33 0 0 -0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.35 0.3 0.2</size></box></geometry>
+        <material><ambient>0.7 0.55 0.35 1</ambient><diffuse>0.7 0.55 0.35 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- ================================================================
+         STEP 6: static placeholder parcels + labeled reserved robot zones.
+         collection_zone_1/collection_zone_2 (above, step 3) = future
+         collection-AGV pads, one per bin; aisle_1/aisle_2 (above, step 5)
+         = future in-truck AGV zones. Markers only — no robot is spawned
+         in this phase.
+         ================================================================ -->
+
+    <!-- 3 parcels scattered in each bin (STATED size range 0.15-0.75 /
+         0.07-0.5 / 0.01-0.35 m), bright randomized colors. Bin is not
+         rotated (yaw=0), so its long 900mm side runs along X, matching
+         the now-Y-running conveyor's belt width. -->
+
+
+    <!-- 6 parcels per truck, resting on the shelf_rack tiers (z tops at
+         0.365 / 0.895 / 1.425 m), 3 per rack, aisle kept clear since the
+         racks sit entirely outside the 1 m aisle strip. Only tiers 0/1
+         are used for placeholder parcels (tier 2 left empty for a
+         realistic "not entirely full" look). -->
+    <model name="parcel_truck1_0">
+      <static>true</static>
+      <pose>17.1 -2.5625 0.465 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.35 0.45 0.20</size></box></geometry>
+        <material><ambient>0.85 0.2 0.2 1</ambient><diffuse>0.85 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck1_1">
+      <static>true</static>
+      <pose>18.85 -2.5625 0.985 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.30 0.40 0.18</size></box></geometry>
+        <material><ambient>0.9 0.6 0.1 1</ambient><diffuse>0.9 0.6 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck1_2">
+      <static>true</static>
+      <pose>20.6 -2.5625 0.475 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.40 0.42 0.22</size></box></geometry>
+        <material><ambient>0.2 0.55 0.85 1</ambient><diffuse>0.2 0.55 0.85 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck1_3">
+      <static>true</static>
+      <pose>17.1 -0.8875 0.975 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.32 0.38 0.16</size></box></geometry>
+        <material><ambient>0.85 0.8 0.15 1</ambient><diffuse>0.85 0.8 0.15 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck1_4">
+      <static>true</static>
+      <pose>18.85 -0.8875 0.465 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.38 0.44 0.20</size></box></geometry>
+        <material><ambient>0.35 0.75 0.35 1</ambient><diffuse>0.35 0.75 0.35 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck1_5">
+      <static>true</static>
+      <pose>20.6 -0.8875 0.97 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.28 0.36 0.15</size></box></geometry>
+        <material><ambient>0.6 0.3 0.75 1</ambient><diffuse>0.6 0.3 0.75 1</diffuse></material></visual></link>
+    </model>
+
+    <model name="parcel_truck2_0">
+      <static>true</static>
+      <pose>17.1 0.8875 0.46 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.34 0.40 0.19</size></box></geometry>
+        <material><ambient>0.2 0.55 0.85 1</ambient><diffuse>0.2 0.55 0.85 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck2_1">
+      <static>true</static>
+      <pose>18.85 0.8875 0.98 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.30 0.42 0.17</size></box></geometry>
+        <material><ambient>0.85 0.2 0.2 1</ambient><diffuse>0.85 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck2_2">
+      <static>true</static>
+      <pose>20.6 0.8875 0.47 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.38 0.38 0.21</size></box></geometry>
+        <material><ambient>0.35 0.75 0.35 1</ambient><diffuse>0.35 0.75 0.35 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck2_3">
+      <static>true</static>
+      <pose>17.1 2.5625 0.975 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.30 0.40 0.16</size></box></geometry>
+        <material><ambient>0.6 0.3 0.75 1</ambient><diffuse>0.6 0.3 0.75 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck2_4">
+      <static>true</static>
+      <pose>18.85 2.5625 0.46 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.36 0.44 0.19</size></box></geometry>
+        <material><ambient>0.9 0.6 0.1 1</ambient><diffuse>0.9 0.6 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_truck2_5">
+      <static>true</static>
+      <pose>20.6 2.5625 0.965 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.28 0.35 0.14</size></box></geometry>
+        <material><ambient>0.85 0.8 0.15 1</ambient><diffuse>0.85 0.8 0.15 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- ================================================================
+         Static placeholder parcels through the sort zone, so the whole
+         flow (AGV bin -> FANUC pick -> conveyor -> buffer/T-sorter)
+         reads as an operation in progress rather than an empty stage.
+         Positions computed from live gz model -p poses of the parent
+         fixtures, not guessed - see LAYOUT.md.
+         ================================================================ -->
+
+    <!-- Held by the FANUC's suction cups: placed exactly along the
+         gripper's actual world-computed cup-facing axis (recomputed
+         after the tool0 orientation fix), just past the cup tips,
+         right above the bin, reads as "mid-pick". -->
+    <model name="parcel_ee_held">
+      <static>true</static>
+      <!-- Box sits LEVEL (a real box rests flat under gravity; the
+           gripper is what's angled to reach it), positioned so its top
+           face touches the cup tips: EOAT world pos (8.2,1.81,0.828) +
+           cup-facing direction (0,0.697,-0.717) * ~0.095m reach =
+           contact point (8.2,1.876,0.760); box center = contact point
+           minus half the box height (0.06). -->
+      <pose>8.2 1.90 0.70 0.8 0 0 </pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.22 0.18 0.12</size></box></geometry>
+        <material><ambient>0.75 0.55 0.3 1</ambient><diffuse>0.75 0.55 0.3 1</diffuse></material></visual></link>
+    </model>
+
+    <model name="parcel_routing_0">
+      <static>true</static>
+      <pose>9.5 0.22 0.82 0 0 0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.24 0.19 0.14</size></box></geometry>
+        <material><ambient>0.2 0.55 0.85 1</ambient><diffuse>0.2 0.55 0.85 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_routing_1">
+      <static>true</static>
+      <pose>10.4 0.15 0.80 0 0 -0.25</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.2 0.16 0.11</size></box></geometry>
+        <material><ambient>0.85 0.8 0.15 1</ambient><diffuse>0.85 0.8 0.15 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- On the buffer racks (top shelf, Z=0.75) -->
+    <model name="parcel_buf1_hold">
+      <static>true</static>
+      <pose>6.5 -2.5 0.84 0 0 0.2</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.26 0.22 0.15</size></box></geometry>
+        <material><ambient>0.35 0.75 0.35 1</ambient><diffuse>0.35 0.75 0.35 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_buf2_hold">
+      <static>true</static>
+      <pose>9.5 -2.5 0.83 0 0 -0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.22 0.2 0.13</size></box></geometry>
+        <material><ambient>0.85 0.2 0.2 1</ambient><diffuse>0.85 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- On the T-junction sorter (sort_arm_left/right roller sections) -->
+    <model name="parcel_tsort_0">
+      <static>true</static>
+      <pose>11.8 -0.7 0.90 0 0 0.5</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.22 0.18 0.13</size></box></geometry>
+        <material><ambient>0.6 0.3 0.75 1</ambient><diffuse>0.6 0.3 0.75 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_tsort_1">
+      <static>true</static>
+      <pose>11.8 1.3 0.90 0 0 -0.4</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.2 0.17 0.12</size></box></geometry>
+        <material><ambient>0.9 0.6 0.1 1</ambient><diffuse>0.9 0.6 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Inside all 3 bins (bin_1, bin_2 on the infeed AGVs; sort_bin on
+         the sort-station AGV) -->
+    <model name="parcel_bin1_hold">
+      <static>true</static>
+      <pose>1.0 4.05 0.20 0 0 0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.25 0.18 0.12</size></box></geometry>
+        <material><ambient>0.85 0.2 0.2 1</ambient><diffuse>0.85 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_bin1_hold2">
+      <static>true</static>
+      <pose>0.75 4.15 0.19 0 0 -0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.22 0.16 0.11</size></box></geometry>
+        <material><ambient>0.9 0.6 0.1 1</ambient><diffuse>0.9 0.6 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_bin1_hold3">
+      <static>true</static>
+      <pose>1.25 3.95 0.21 0 0 0.5</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.2 0.15 0.1</size></box></geometry>
+        <material><ambient>0.85 0.8 0.15 1</ambient><diffuse>0.85 0.8 0.15 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_bin1_hold4">
+      <static>true</static>
+      <pose>1.05 4.2 0.24 0 0 -0.15</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.18 0.14 0.1</size></box></geometry>
+        <material><ambient>0.6 0.3 0.75 1</ambient><diffuse>0.6 0.3 0.75 1</diffuse></material></visual></link>
+    </model>
+
+    <model name="parcel_bin2_hold">
+      <static>true</static>
+      <pose>3.5 4.05 0.20 0 0 -0.2</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.22 0.16 0.11</size></box></geometry>
+        <material><ambient>0.2 0.55 0.85 1</ambient><diffuse>0.2 0.55 0.85 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_bin2_hold2">
+      <static>true</static>
+      <pose>3.25 4.15 0.19 0 0 0.4</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.24 0.17 0.12</size></box></geometry>
+        <material><ambient>0.85 0.2 0.2 1</ambient><diffuse>0.85 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_bin2_hold3">
+      <static>true</static>
+      <pose>3.75 3.95 0.21 0 0 -0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.2 0.15 0.1</size></box></geometry>
+        <material><ambient>0.35 0.75 0.35 1</ambient><diffuse>0.35 0.75 0.35 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_bin2_hold4">
+      <static>true</static>
+      <pose>3.55 4.18 0.24 0 0 0.2</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.18 0.14 0.1</size></box></geometry>
+        <material><ambient>0.9 0.6 0.1 1</ambient><diffuse>0.9 0.6 0.1 1</diffuse></material></visual></link>
+    </model>
+
+    <model name="parcel_sortbin_hold">
+      <static>true</static>
+      <pose>8.2 2.0 0.20 0 0 0.15</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.24 0.17 0.13</size></box></geometry>
+        <material><ambient>0.35 0.75 0.35 1</ambient><diffuse>0.35 0.75 0.35 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_sortbin_hold2">
+      <static>true</static>
+      <pose>7.95 2.15 0.19 0 0 -0.25</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.22 0.16 0.11</size></box></geometry>
+        <material><ambient>0.2 0.55 0.85 1</ambient><diffuse>0.2 0.55 0.85 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_sortbin_hold3">
+      <static>true</static>
+      <pose>8.45 1.85 0.21 0 0 0.35</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.2 0.15 0.1</size></box></geometry>
+        <material><ambient>0.85 0.8 0.15 1</ambient><diffuse>0.85 0.8 0.15 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_sortbin_hold4">
+      <static>true</static>
+      <pose>8.15 2.18 0.24 0 0 -0.1</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.18 0.14 0.1</size></box></geometry>
+        <material><ambient>0.85 0.2 0.2 1</ambient><diffuse>0.85 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Scattered on the telescopic conveyors (base at world X=14.3,
+         Y=-1.725/+1.725, roller top ~0.85), reading as parcels mid-
+         transit into the trucks. -->
+    <model name="parcel_telescopic1_0">
+      <static>true</static>
+      <pose>15.3 -1.65 0.90 0 0 0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.22 0.17 0.12</size></box></geometry>
+        <material><ambient>0.2 0.55 0.85 1</ambient><diffuse>0.2 0.55 0.85 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_telescopic1_1">
+      <static>true</static>
+      <pose>17.5 -1.8 0.92 0 0 -0.4</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.2 0.15 0.11</size></box></geometry>
+        <material><ambient>0.9 0.6 0.1 1</ambient><diffuse>0.9 0.6 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_telescopic2_0">
+      <static>true</static>
+      <pose>15.6 1.65 0.91 0 0 0.5</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.24 0.18 0.13</size></box></geometry>
+        <material><ambient>0.35 0.75 0.35 1</ambient><diffuse>0.35 0.75 0.35 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_telescopic2_1">
+      <static>true</static>
+      <pose>18.0 1.8 0.90 0 0 -0.2</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.19 0.16 0.1</size></box></geometry>
+        <material><ambient>0.85 0.8 0.15 1</ambient><diffuse>0.85 0.8 0.15 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- Scattered on the infeed conveyors (roller top ~0.85; belts run
+         along world Y at X=1.0/3.5, span Y[-6.05,3.45]), reading as
+         packages inbound to the bins. -->
+    <model name="parcel_infeed1_0">
+      <static>true</static>
+      <pose>0.9 -3.5 0.91 0 0 0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.22 0.17 0.12</size></box></geometry>
+        <material><ambient>0.85 0.2 0.2 1</ambient><diffuse>0.85 0.2 0.2 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_infeed1_1">
+      <static>true</static>
+      <pose>1.1 -1.0 0.92 0 0 -0.2</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.2 0.15 0.11</size></box></geometry>
+        <material><ambient>0.2 0.55 0.85 1</ambient><diffuse>0.2 0.55 0.85 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_infeed1_2">
+      <static>true</static>
+      <pose>0.95 1.5 0.90 0 0 0.4</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.19 0.16 0.1</size></box></geometry>
+        <material><ambient>0.85 0.8 0.15 1</ambient><diffuse>0.85 0.8 0.15 1</diffuse></material></visual></link>
+    </model>
+
+    <model name="parcel_infeed2_0">
+      <static>true</static>
+      <pose>3.4 -3.2 0.91 0 0 -0.3</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.23 0.18 0.13</size></box></geometry>
+        <material><ambient>0.35 0.75 0.35 1</ambient><diffuse>0.35 0.75 0.35 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_infeed2_1">
+      <static>true</static>
+      <pose>3.6 -0.8 0.92 0 0 0.25</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.2 0.16 0.11</size></box></geometry>
+        <material><ambient>0.9 0.6 0.1 1</ambient><diffuse>0.9 0.6 0.1 1</diffuse></material></visual></link>
+    </model>
+    <model name="parcel_infeed2_2">
+      <static>true</static>
+      <pose>3.45 1.8 0.90 0 0 -0.4</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.21 0.17 0.12</size></box></geometry>
+        <material><ambient>0.6 0.3 0.75 1</ambient><diffuse>0.6 0.3 0.75 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- AGV floor route markers (painted-lane style), tracing the set
+         flow: each bin_agv carries its bin from the infeed discharge
+         point to the sort_bin/FANUC pickup area. Both infeed conveyors
+         extend far south (belt spans Y[-6.05,3.45] at X[0.6,1.4] and
+         [3.1,3.9]) directly below the bins, so a route can't just drop
+         straight down in -Y from the bin - it would run right through
+         the conveyor's own footprint. Each route instead goes +X first
+         (clearing X=3.9, past both conveyors' footprint) at the bin's
+         own Y=4.05, THEN turns -Y down to the sort_bin's approach lane,
+         THEN continues +X to the sort_bin - matching the belt-clear
+         corridor. Two 3-segment lanes, offset near the merge point so
+         both read as distinct paths converging on the sort bin.
+         Visual-only, flat on the floor (Z~0.006), safety-yellow/orange,
+         matches the aisle/collection_zone marker style used elsewhere. -->
+    <model name="agv_route_1_x1">
+      <static>true</static>
+      <pose>2.65 4.05 0.006 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>3.3 0.15 0.01</size></box></geometry>
+        <material><ambient>0.95 0.75 0.1 0.7</ambient><diffuse>0.95 0.75 0.1 0.7</diffuse></material>
+        <transparency>0.3</transparency></visual></link>
+    </model>
+    <model name="agv_route_1_yturn">
+      <static>true</static>
+      <pose>4.3 2.975 0.006 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.15 2.15 0.01</size></box></geometry>
+        <material><ambient>0.95 0.75 0.1 0.7</ambient><diffuse>0.95 0.75 0.1 0.7</diffuse></material>
+        <transparency>0.3</transparency></visual></link>
+    </model>
+    <model name="agv_route_1_x2">
+      <static>true</static>
+      <pose>6.25 1.9 0.006 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>3.9 0.15 0.01</size></box></geometry>
+        <material><ambient>0.95 0.75 0.1 0.7</ambient><diffuse>0.95 0.75 0.1 0.7</diffuse></material>
+        <transparency>0.3</transparency></visual></link>
+    </model>
+
+    <model name="agv_route_2_x1">
+      <static>true</static>
+      <pose>4.1 4.05 0.006 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>1.2 0.15 0.01</size></box></geometry>
+        <material><ambient>0.95 0.75 0.1 0.7</ambient><diffuse>0.95 0.75 0.1 0.7</diffuse></material>
+        <transparency>0.3</transparency></visual></link>
+    </model>
+    <model name="agv_route_2_yturn">
+      <static>true</static>
+      <pose>4.7 3.075 0.006 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.15 1.95 0.01</size></box></geometry>
+        <material><ambient>0.95 0.75 0.1 0.7</ambient><diffuse>0.95 0.75 0.1 0.7</diffuse></material>
+        <transparency>0.3</transparency></visual></link>
+    </model>
+    <model name="agv_route_2_x2">
+      <static>true</static>
+      <pose>6.45 2.1 0.006 0 0 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>3.5 0.15 0.01</size></box></geometry>
+        <material><ambient>0.95 0.75 0.1 0.7</ambient><diffuse>0.95 0.75 0.1 0.7</diffuse></material>
+        <transparency>0.3</transparency></visual></link>
+    </model>
+
+  </world>
+</sdf>

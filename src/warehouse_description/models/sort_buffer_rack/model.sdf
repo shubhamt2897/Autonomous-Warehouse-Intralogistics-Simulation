@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="sort_buffer_rack">
+    <!--
+      Compact 2-tier hold-buffer rack at the sort station (Buffer 1/2 in
+      the block diagram) - the FANUC robot rides the buffer rail to place
+      a held parcel here, and picks it back off when the third-party
+      algorithm calls its turn. No robot at the rack itself. Local frame:
+      footprint center on the floor, Z=0, length 1.6 m along local X,
+      depth 0.7 m along local Y.
+    -->
+    <static>true</static>
+
+    <link name="post_0">
+      <pose>-0.75 -0.325 0.5 0 0 0</pose>
+      <collision name="post_0_collision"><geometry><box><size>0.04 0.04 1.0</size></box></geometry></collision>
+      <visual name="post_0_visual"><geometry><box><size>0.04 0.04 1.0</size></box></geometry>
+        <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="post_1">
+      <pose>-0.75 0.325 0.5 0 0 0</pose>
+      <collision name="post_1_collision"><geometry><box><size>0.04 0.04 1.0</size></box></geometry></collision>
+      <visual name="post_1_visual"><geometry><box><size>0.04 0.04 1.0</size></box></geometry>
+        <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="post_2">
+      <pose>0.75 -0.325 0.5 0 0 0</pose>
+      <collision name="post_2_collision"><geometry><box><size>0.04 0.04 1.0</size></box></geometry></collision>
+      <visual name="post_2_visual"><geometry><box><size>0.04 0.04 1.0</size></box></geometry>
+        <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="post_3">
+      <pose>0.75 0.325 0.5 0 0 0</pose>
+      <collision name="post_3_collision"><geometry><box><size>0.04 0.04 1.0</size></box></geometry></collision>
+      <visual name="post_3_visual"><geometry><box><size>0.04 0.04 1.0</size></box></geometry>
+        <material><ambient>0.55 0.55 0.58 1</ambient><diffuse>0.55 0.55 0.58 1</diffuse></material>
+      </visual>
+    </link>
+
+    <link name="shelf_0">
+      <pose>0 0 0.35 0 0 0</pose>
+      <collision name="shelf_0_collision"><geometry><box><size>1.6 0.7 0.025</size></box></geometry></collision>
+      <visual name="shelf_0_visual"><geometry><box><size>1.6 0.7 0.025</size></box></geometry>
+        <material><ambient>0.65 0.45 0.25 1</ambient><diffuse>0.65 0.45 0.25 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="shelf_1">
+      <pose>0 0 0.75 0 0 0</pose>
+      <collision name="shelf_1_collision"><geometry><box><size>1.6 0.7 0.025</size></box></geometry></collision>
+      <visual name="shelf_1_visual"><geometry><box><size>1.6 0.7 0.025</size></box></geometry>
+        <material><ambient>0.65 0.45 0.25 1</ambient><diffuse>0.65 0.45 0.25 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

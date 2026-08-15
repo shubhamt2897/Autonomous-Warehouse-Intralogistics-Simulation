@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/xsl" href="http://download.ros.org/schema/package_format3.xsl"?>
+<package format="3">
+  <name>warehouse_gz</name>
+  <version>0.1.0</version>
+  <description>
+    World assembly, launch, and single-source YAML config for the CYNLR
+    static warehouse cargo-loading Gazebo (gz-sim 8 / Harmonic) world.
+    Renders warehouse_description's model templates and the world SDF
+    from config/warehouse_config.yaml via scripts/generate_world.py,
+    then launches gz sim.
+  </description>
+  <maintainer email="shubhamt2897@gmail.com">shubham</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>warehouse_description</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

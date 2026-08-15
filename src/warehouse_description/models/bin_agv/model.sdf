@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="bin_agv">
+    <!--
+      Collection AGV: low-profile TRACKED LIFT/TUGGER type, sized and
+      shaped to slide under a bin and carry it (not a generic wheeled
+      robot). Positioned directly under bin_N; the bin rests on the
+      AGV's lift plate. Static, no motion/control. Restored per explicit
+      request after the sort-zone rebuild, same dimensions as before.
+    -->
+    <static>true</static>
+    <link name="link">
+      <visual name="chassis">
+        <pose>0 0 0.06 0 0 0</pose>
+        <geometry><box><size>0.7 0.55 0.12</size></box></geometry>
+        <material><ambient>0.25 0.25 0.28 1</ambient><diffuse>0.25 0.25 0.28 1</diffuse></material>
+      </visual>
+      <visual name="track_left">
+        <pose>0 0.23 0.045 0 0 0</pose>
+        <geometry><box><size>0.7 0.09 0.09</size></box></geometry>
+        <material><ambient>0.12 0.12 0.13 1</ambient><diffuse>0.12 0.12 0.13 1</diffuse></material>
+      </visual>
+      <visual name="track_right">
+        <pose>0 -0.23 0.045 0 0 0</pose>
+        <geometry><box><size>0.7 0.09 0.09</size></box></geometry>
+        <material><ambient>0.12 0.12 0.13 1</ambient><diffuse>0.12 0.12 0.13 1</diffuse></material>
+      </visual>
+      <visual name="lift_plate">
+        <pose>0 0 0.135 0 0 0</pose>
+        <geometry><box><size>0.65 0.5 0.03</size></box></geometry>
+        <material><ambient>0.9 0.7 0.1 1</ambient><diffuse>0.9 0.7 0.1 1</diffuse></material>
+      </visual>
+      <visual name="sensor_puck">
+        <pose>0.36 0 0.09 0 0 0</pose>
+        <geometry><cylinder><radius>0.03</radius><length>0.04</length></cylinder></geometry>
+        <material><ambient>0.05 0.3 0.6 1</ambient><diffuse>0.05 0.3 0.6 1</diffuse></material>
+      </visual>
+      <collision name="collision">
+        <pose>0 0 0.075 0 0 0</pose>
+        <geometry><box><size>0.7 0.55 0.15</size></box></geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

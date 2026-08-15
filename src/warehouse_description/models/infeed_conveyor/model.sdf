@@ -1,0 +1,182 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="infeed_conveyor">
+    <!--
+      Infeed conveyor bringing delivery packages in, one per truck lane. Restored per explicit request after the sort-zone rebuild.
+      Belt + 3 legs + 20 rollers, same style as singulation_conveyor.
+      Local frame: belt runs along local +X (length 9.5m), width along
+      local Y (0.8m), belt top surface at local Z = 0.75m.
+    -->
+    <static>true</static>
+    <link name="belt">
+      <pose>0 0 0.750 0 0 0</pose>
+      <collision name="belt_collision"><geometry><box><size>9.50 0.80 0.05</size></box></geometry></collision>
+      <visual name="belt_visual"><geometry><box><size>9.50 0.80 0.05</size></box></geometry>
+        <material><ambient>0.18 0.18 0.22 1</ambient><diffuse>0.18 0.18 0.22 1</diffuse></material>
+      </visual>
+    </link>
+
+    <link name="leg_0">
+      <pose>-4.750 0 0.350 0 0 0</pose>
+      <collision name="leg_0_collision"><geometry><box><size>0.08 0.80 0.70</size></box></geometry></collision>
+      <visual name="leg_0_visual"><geometry><box><size>0.08 0.80 0.70</size></box></geometry>
+        <material><ambient>0.3 0.3 0.32 1</ambient><diffuse>0.3 0.3 0.32 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="leg_1">
+      <pose>0.000 0 0.350 0 0 0</pose>
+      <collision name="leg_1_collision"><geometry><box><size>0.08 0.80 0.70</size></box></geometry></collision>
+      <visual name="leg_1_visual"><geometry><box><size>0.08 0.80 0.70</size></box></geometry>
+        <material><ambient>0.3 0.3 0.32 1</ambient><diffuse>0.3 0.3 0.32 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="leg_2">
+      <pose>4.750 0 0.350 0 0 0</pose>
+      <collision name="leg_2_collision"><geometry><box><size>0.08 0.80 0.70</size></box></geometry></collision>
+      <visual name="leg_2_visual"><geometry><box><size>0.08 0.80 0.70</size></box></geometry>
+        <material><ambient>0.3 0.3 0.32 1</ambient><diffuse>0.3 0.3 0.32 1</diffuse></material>
+      </visual>
+    </link>
+
+    <link name="roller_0">
+      <pose>-4.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_0_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_0_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_1">
+      <pose>-4.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_1_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_1_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_2">
+      <pose>-3.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_2_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_2_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_3">
+      <pose>-3.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_3_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_3_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_4">
+      <pose>-2.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_4_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_4_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_5">
+      <pose>-2.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_5_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_5_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_6">
+      <pose>-1.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_6_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_6_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_7">
+      <pose>-1.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_7_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_7_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_8">
+      <pose>-0.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_8_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_8_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_9">
+      <pose>-0.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_9_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_9_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_10">
+      <pose>0.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_10_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_10_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_11">
+      <pose>0.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_11_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_11_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_12">
+      <pose>1.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_12_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_12_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_13">
+      <pose>1.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_13_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_13_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_14">
+      <pose>2.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_14_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_14_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_15">
+      <pose>2.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_15_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_15_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_16">
+      <pose>3.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_16_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_16_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_17">
+      <pose>3.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_17_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_17_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_18">
+      <pose>4.250 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_18_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_18_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="roller_19">
+      <pose>4.750 0 0.800 1.5708 0 0</pose>
+      <collision name="roller_19_collision"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry></collision>
+      <visual name="roller_19_visual"><geometry><cylinder><radius>0.05</radius><length>0.80</length></cylinder></geometry>
+        <material><ambient>0.55 0.55 0.6 1</ambient><diffuse>0.55 0.55 0.6 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>
